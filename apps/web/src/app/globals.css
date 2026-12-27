@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Approved Cognify Dark Editorial Luxury Tokens (from docs/DESIGN_SYSTEM.md) */
+@theme inline {
+  --color-canvas: #151515;
+  --color-frame: #0d0d0d;
+  --color-surface: #1c1c1c;
+  --color-surface-elevated: #232323;
+  --color-surface-hover: #2b2b2b;
+  --color-ivory: #f5f5f2;
+  --color-secondary: #bfbfb9;
+  --color-muted: #8e8e88;
+  --color-emerald-panel: #22362b;
+  --color-emerald-deep: #1a2a21;
+  --color-emerald-ink: #7bc099;
+  --color-burgundy-panel: #471f28;
+  --color-burgundy-deep: #34161d;
+  --color-burgundy-ink: #df8a9b;
+  --color-brass-panel: #2d261c;
+  --color-brass-ink: #d4b882;
+  --color-slate-panel: #24262b;
+  --color-slate-ink: #a6b0bf;
+
+  --font-serif: var(--font-cormorant-garamond), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.16);
+}
+
+html,
+body {
+  background-color: #151515;
+  color: #f5f5f2;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
