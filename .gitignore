@@ -41,3 +41,8 @@ pnpm-debug.log*
 test-results/
 playwright-report/
 
+# Evaluation outputs & private blind-scoring mappings
+evals/results/
+evals/private/
+**/private_identity_mapping.json
+

@@ -1,0 +1,21 @@
+{
+  "case_id": "case_04",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-4A",
+      "title": "[SYNTHETIC] Regional Cloud Ops Cost Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Operating a second isolated production region adds $3.8k-$5.5k/mo baseline infra plus ~15 hours/month SRE maintenance for backups, deployments, and DR drills."
+    },
+    {
+      "source_id": "SYN-4B",
+      "title": "[SYNTHETIC] EU Data Residency Procurement Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: One of the two prospects noted EU SCCs are acceptable for a pilot if a committed roadmap date exists for regional residency."
+    }
+  ],
+  "gaps": ["Signed LOIs and prospect close probabilities are unverified."]
+}

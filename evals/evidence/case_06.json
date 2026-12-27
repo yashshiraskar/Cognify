@@ -1,0 +1,21 @@
+{
+  "case_id": "case_06",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-6A",
+      "title": "[SYNTHETIC] Postgres Optimization Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Adding indexed materialized views and hourly rollups typically brings dashboard p95 latency under 400ms below 100M rows/month at negligible infra cost."
+    },
+    {
+      "source_id": "SYN-6B",
+      "title": "[SYNTHETIC] Warehouse Migration Cost Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Managed columnar warehouse tiers plus CDC sync add $1.4k-$2.6k/mo and 3-5 weeks of migration/dual-write verification work."
+    }
+  ],
+  "gaps": ["Actual query plans (EXPLAIN ANALYZE) and 12-month data growth forecast are missing."]
+}

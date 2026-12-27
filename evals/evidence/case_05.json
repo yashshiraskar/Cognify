@@ -1,0 +1,21 @@
+{
+  "case_id": "case_05",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-5A",
+      "title": "[SYNTHETIC] Hiring Ramp Time Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Senior/staff specialists reduce recurring database incident frequency within 45-75 days, while two mid-level hires require 6-10 weeks of existing-team mentoring."
+    },
+    {
+      "source_id": "SYN-5B",
+      "title": "[SYNTHETIC] Reliability Cost Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Unresolved Postgres lock contention currently consumes ~18 engineering hours/week across the existing team."
+    }
+  ],
+  "gaps": ["No recruiting funnel conversion data or local market comp benchmarks provided."]
+}

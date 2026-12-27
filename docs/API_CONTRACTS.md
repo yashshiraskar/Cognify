@@ -99,9 +99,10 @@ Error            { code, message, request_id, fields? }
 
 ### Claim & Objection Contracts
 ```text
-Claim      { id, text, type: "verified" | "assumption" | "estimate" | "opinion", source_ids[], agent_key }
-Objection  { target_claim_id, argument, severity: "low" | "medium" | "high", status: "open" | "addressed" | "unresolved" }
+Claim      { id, text, type: "source-cited" | "assumption" | "estimate" | "opinion", source_ids[], agent_key, is_key_claim }
+Objection  { id, target_claim_id, argument, severity: "low" | "medium" | "high", status: "open" | "addressed" | "unresolved" }
 ```
+> Code checks only that referenced `source_ids` exist in supplied evidence, so code-checked claims use **`source-cited`** (not `verified`). Fixture sources always carry `is_synthetic: true`. Objection severity is strictly `low`, `medium`, or `high`.
 
 ---
 

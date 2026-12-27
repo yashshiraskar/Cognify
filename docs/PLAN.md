@@ -79,15 +79,27 @@ Refer to [AGENTS.md](../AGENTS.md) for the enforced repository rules. Summary:
 | **Web** | Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Lucide, pnpm (or npm locally until pnpm is installed) | Plain React SPA: weaker SEO/landing page support |
 | **Charts** | Recharts (analytics page only) | None needed elsewhere |
 | **API** | Python 3.12+ (local 3.13.5 compatible), FastAPI, Pydantic v2, async SQLAlchemy | Next.js API routes: splits AI logic from Python ecosystem |
-| **Orchestration** | LangGraph with Postgres checkpointer (Phase 2/4) | CrewAI / AutoGen: conversational bias, less explicit state control |
-| **LLM** | Gemini API default behind provider interface (swappable) | Running multiple providers simultaneously adds cost/test surface |
-| **Search** | Tavily behind tool interface (Phase 6) | Custom scraper: fragile & unsafe |
+| **Orchestration** | `langgraph==1.3.6` with Postgres checkpointer (Phase 4) | CrewAI / AutoGen: conversational bias, less explicit state control |
+| **LLM** | `google-genai==3.12.0` (`v1`, `httpx2`) behind provider interface; Planner normal runs: `gemini-3.5-flash-lite`, all other agents & baseline/eval: `gemini-3.8-flash` | Running multiple providers simultaneously adds cost/test surface |
+| **Search** | `HonestEmptySearchTool` (Phase 2 normal runs), `FixtureEvidenceProvider` (Phase 2 evals), Tavily (Phase 6) | Custom scraper: fragile & unsafe |
 | **Data & Auth** | Supabase PostgreSQL, Supabase Auth, RLS | Custom auth: unnecessary security risk |
 | **Queue** | Postgres row locks (`FOR UPDATE SKIP LOCKED`) | Celery + Redis: not justified at MVP scale |
 | **RAG / Storage** | Deferred to Level 3 (document upload) | Nothing to retrieve in MVP web search |
 | **Observability** | Structured JSON logs, `usage_records`, Sentry | Extra tracing platform: optional later |
 | **Tests** | `pytest`, Vitest, Testing Library, Playwright | — |
 | **Hosting** | Netlify (web), Render (API), Supabase (DB/Auth) | — |
+
+### Phase 2 Corrected Specification (Overrides Earlier Notes)
+- **Model assignments:** Normal runs use `gemini-3.5-flash-lite` for Planner and `gemini-3.8-flash` for all other agents and baseline. Evaluation runs force `gemini-3.8-flash` on **every** graph agent (including Planner) and baseline at **Standard depth**.
+- **Standard paid-tier pricing (date-aware):**
+  - `gemini-3.5-flash-lite`: \$0.30 / 1M input, \$2.50 / 1M output.
+  - `gemini-3.8-flash`: \$0.75 / 1M input, \$3.75 / 1M output through **2026-12-31**; \$1.50 / 1M input, \$7.50 / 1M output from **2027-01-01**.
+- **Thinking tokens:** Billed at the output token rate and capped together with output tokens inside `max_output_tokens`.
+- **Budget cap:** `RUN_COST_CAP_USD=0.50` enforced via atomic, concurrency-safe worst-case reservations before **every** initial call, parallel branch, retry, and schema repair.
+- **SDK retries:** Disabled; explicit retries and schema repairs each reserve budget separately.
+- **Objection severity:** Strictly `low`, `medium`, `high` (`critical` is prohibited everywhere).
+- **Evidence wording:** Code verifies only source ID existence, never semantic entailment — such claims are labelled **`source-cited`**, never `verified`. Synthetic fixtures are always marked `synthetic: true`.
+- **Blind Phase 2 evaluation gate:** Graph must score **strictly higher** than baseline on **risk coverage** (≥7/10) and **assumption handling** (≥7/10), with **zero invented citations** in **raw** outputs before verifier cleanup. Ties and baseline 5s do not count as wins.
 
 ---
 

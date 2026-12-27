@@ -1,0 +1,21 @@
+{
+  "case_id": "case_01",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-1A",
+      "title": "[SYNTHETIC] SaaS Bridge Dilution Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Sub-$1M ARR B2B SaaS seed extensions in this test scenario carry 22%-30% dilution compared to 14%-18% for Series A raises with 15+ months runway."
+    },
+    {
+      "source_id": "SYN-1B",
+      "title": "[SYNTHETIC] Enterprise Pilot Conversion Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Mid-market paid pilots average 38%-47% conversion to annual contracts over 65-110 days; assuming 70%+ conversion overstates near-term ARR."
+    }
+  ],
+  "gaps": ["No term-sheet offer details or company-specific CAC payback metrics supplied."]
+}

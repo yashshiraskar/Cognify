@@ -1,0 +1,21 @@
+{
+  "case_id": "case_03",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-3A",
+      "title": "[SYNTHETIC] Pricing Migration Churn Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Forced retroactive usage-pricing migrations on existing accounts experience 12%-18% logo churn versus 4%-7% when existing accounts are grandfathered for 12 months."
+    },
+    {
+      "source_id": "SYN-3B",
+      "title": "[SYNTHETIC] Gross Margin Recovery Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Hybrid base-plus-overage tiers preserve predictable buyer budgeting while recouping 60%-75% of extreme heavy-usage compute costs."
+    }
+  ],
+  "gaps": ["Exact per-tenant compute cost distribution and contract renewal dates are absent."]
+}

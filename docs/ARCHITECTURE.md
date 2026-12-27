@@ -72,21 +72,25 @@ flowchart TD
 
 ### Depth Configurations
 
-| Depth | Agents | Search Budget | Revision Round | Model Tier |
+| Depth | Agents | Search Budget | Revision Round | Model Assignment (Normal Runs) |
 |---|---|---|---|---|
-| `quick` | Planner, Research, Strategist, Judge, Verifier | 3 searches | None | Fast |
-| `standard` | All relevant agents | 6 searches | Max 1 | Fast + Strong (Judge) |
-| `deep` | All relevant agents | 10 searches | Max 1 | Strong |
+| `quick` | Planner, Research, Strategist, Judge, Verifier | 3 searches | None | Planner: `gemini-3.5-flash-lite`; others: `gemini-3.8-flash` |
+| `standard` | All relevant agents | 6 searches | Max 1 | Planner: `gemini-3.5-flash-lite`; others: `gemini-3.8-flash` |
+| `deep` | All relevant agents | 10 searches | Max 1 | Planner: `gemini-3.5-flash-lite`; others: `gemini-3.8-flash` |
+
+In **evaluation runs**, every agent (including Planner) and the single-prompt baseline are forced onto `gemini-3.8-flash` at **Standard depth** for strict fairness.
 
 Devil's Advocate and Judge cannot be disabled in `standard` or `deep`.
 
 ### Deterministic Rules
-- **Confidence Rule (computed in Python):**
-  - `low`: Research failed, `< 50%` of key claims sourced, or any `high`-severity objection remains unresolved.
-  - `high`: `≥ 80%` of key claims sourced and `0` `medium`/`high` objections unresolved.
+- **Confidence Rule (computed in Python — key claims = claims the recommendation relies on):**
+  - `low`: Research failed or is unavailable, **no key claims exist**, `< 50%` of key claims are sourced, or any `high`-severity objection remains unresolved.
+  - `high`: `≥ 80%` of key claims are sourced and `0` `medium`/`high` objections are unresolved.
   - `medium`: All other cases.
-- **Starting Execution Limits:** 90s/model call, 15s/tool call, 8 min/run, max 2 transient retries with backoff, max 1 Pydantic schema repair retry.
-- **Cost Guardrail:** Budget checked before every LLM/tool call. Near the cap (`RUN_COST_CAP_USD`), skip revision and mark the report `degraded = true`.
+- **Citation Verification Rule:** Code checks only whether referenced `source_ids` exist in the supplied evidence pack — never whether the excerpt semantically proves the claim. Code-checked claims are labelled **`source-cited`** (not `verified`). Fixture sources are always marked synthetic (`is_synthetic = true`).
+- **Starting Execution Limits:** 90s/model call, 15s/tool call, 8 min/run, max 2 explicit transient retries with backoff, max 1 Pydantic schema repair retry, explicit `max_output_tokens` on every call. Automatic SDK retries are disabled.
+- **Cost Guardrail (Atomic Reservations):** Worst-case cost (input + `max_output_tokens` covering thinking + output tokens at date-aware Standard paid-tier rates) is atomically reserved before **every** initial call, parallel branch, retry, and schema repair against `RUN_COST_CAP_USD`. Unused reservation is released upon usage reconciliation. If a reservation cannot be acquired, the call is never sent.
+- **SDK 3.12.0 Integration Notes:** `google-genai==3.12.0` defaults to Gemini Developer API `v1` (explicit model IDs only, no `*-latest` aliases) and uses `httpx2` (not `httpx`). SDK-specific imports stay strictly isolated inside `app/llm/gemini.py`.
 
 ---
 

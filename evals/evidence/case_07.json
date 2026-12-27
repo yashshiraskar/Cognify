@@ -1,0 +1,21 @@
+{
+  "case_id": "case_07",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-7A",
+      "title": "[SYNTHETIC] Exclusive Reseller Risk Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Multi-year exclusivity agreements without minimum volume guarantees often stall market entry while blocking direct or competing partner sales."
+    },
+    {
+      "source_id": "SYN-7B",
+      "title": "[SYNTHETIC] Milestone-Gated Partner Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Performance-gated 12-month non-exclusive pilots with quarterly quotas preserve optionality and reward verified revenue delivery."
+    }
+  ],
+  "gaps": ["Reseller audited financials, customer references, and draft contract clauses absent."]
+}

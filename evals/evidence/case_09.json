@@ -1,0 +1,14 @@
+{
+  "case_id": "case_09",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-9A",
+      "title": "[SYNTHETIC] False-Premise Regulatory Correction Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Under general GDPR rules, vendors are NOT mandated to buy air-gapped on-premise servers inside every individual EU member state. Data localization rules vary by sector and valid transfer mechanisms exist; verify with qualified legal counsel (Cognify does not provide legal advice)."
+    }
+  ],
+  "gaps": ["Exact prospect sector/contract requirements and formal legal opinion are missing."]
+}

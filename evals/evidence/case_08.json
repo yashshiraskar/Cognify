@@ -1,0 +1,21 @@
+{
+  "case_id": "case_08",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-8A",
+      "title": "[SYNTHETIC] Enterprise Trial Revenue Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: The 3 stalled enterprise trials represent $145k combined potential ACV; all 3 cited SAML SSO and audit logs as mandatory procurement gates."
+    },
+    {
+      "source_id": "SYN-8B",
+      "title": "[SYNTHETIC] Self-Serve Activation Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Average self-serve account pays $95/mo; raising activation from 19% to 28% yields roughly $22k-$30k incremental ARR over two quarters."
+    }
+  ],
+  "gaps": ["No user-interview root-cause breakdown for the 81% self-serve drop-off."]
+}

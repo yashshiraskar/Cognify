@@ -1,0 +1,21 @@
+{
+  "case_id": "case_02",
+  "synthetic": true,
+  "items": [
+    {
+      "source_id": "SYN-2A",
+      "title": "[SYNTHETIC] Compliance Build Effort Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Custom SOC 2 evidence collection pipelines consume roughly 350-500 engineering hours initially plus ongoing auditor-specific maintenance."
+    },
+    {
+      "source_id": "SYN-2B",
+      "title": "[SYNTHETIC] Compliance Platform Pricing Fixture",
+      "url": "",
+      "provenance": "synthetic-eval-fixture",
+      "excerpt": "SYNTHETIC TEST FIXTURE: Turnkey compliance platforms cost $12k-$24k/yr for <25 employees and typically cut manual preparation time by 50%-65%."
+    }
+  ],
+  "gaps": ["Actual external auditor quote not included."]
+}

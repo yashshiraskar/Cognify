@@ -32,12 +32,25 @@ class Settings(BaseSettings):
     supabase_url: str = Field(default="")
     supabase_secret_key: str = Field(default="")
 
-    # LLM & Search providers (backend-only; wired in Phase 2 & Phase 6)
+    # LLM & Search providers (backend-only; live search deferred to Phase 6)
     llm_provider: str = Field(default="gemini")
     llm_api_key: str = Field(default="")
-    llm_model_fast: str = Field(default="gemini-2.5-flash")
-    llm_model_strong: str = Field(default="gemini-2.5-pro")
+    llm_api_version: str = Field(default="v1")
+    llm_model_planner: str = Field(default="gemini-3.5-flash-lite")
+    llm_model_default: str = Field(default="gemini-3.8-flash")
+    llm_model_eval: str = Field(default="gemini-3.8-flash")
     search_api_key: str = Field(default="")
+
+    # Explicit per-agent/call max_output_tokens (includes thinking + output tokens)
+    max_output_tokens_planner: int = Field(default=1024, ge=128)
+    max_output_tokens_research: int = Field(default=1536, ge=128)
+    max_output_tokens_financial: int = Field(default=1536, ge=128)
+    max_output_tokens_strategist: int = Field(default=2048, ge=128)
+    max_output_tokens_devils_advocate: int = Field(default=1536, ge=128)
+    max_output_tokens_revision: int = Field(default=1536, ge=128)
+    max_output_tokens_judge: int = Field(default=3072, ge=256)
+    max_output_tokens_baseline: int = Field(default=4096, ge=256)
+    max_output_tokens_repair: int = Field(default=2048, ge=128)
 
     # CORS (comma-separated origins)
     allowed_origins: str = Field(default="http://localhost:3000,http://127.0.0.1:3000")
@@ -62,4 +75,3 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings()
-
