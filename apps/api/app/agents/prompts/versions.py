@@ -6,7 +6,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     "financial": "financial_v1",
     "strategist": "strategist_v1",
     "devils_advocate": "devils_advocate_v1",
-    "revision": "revision_v1",
+    "revision": "revision_v2",
     "judge": "judge_v2",
     "baseline": "baseline_v1",
 }
