@@ -1,9 +1,40 @@
 import asyncio
 from datetime import date
 
+import pytest
+
 from app.llm.budget import BudgetExhaustedError, BudgetManager
-from app.llm.pricing import compute_cost_usd, estimate_worst_case_cost_usd
+from app.llm.pricing import (
+    UnknownModelPricingError,
+    compute_cost_usd,
+    estimate_worst_case_cost_usd,
+    get_model_rate,
+)
 from app.schemas.usage import TokenUsage
+
+
+def test_gemini_31_flash_lite_pricing_lookup_and_unknown_model() -> None:
+    rate = get_model_rate("gemini-3.1-flash-lite", as_of=date(2026, 12, 28))
+    assert rate.model_id == "gemini-3.1-flash-lite"
+    assert rate.input_usd_per_1m == 0.25
+    assert rate.output_usd_per_1m == 1.50
+    assert rate.effective_from == date(2026, 1, 1)
+    assert rate.effective_until is None
+
+    tokens = TokenUsage(input_tokens=1_000_000, output_tokens=500_000, thinking_tokens=500_000)
+    assert compute_cost_usd("gemini-3.1-flash-lite", tokens, as_of=date(2026, 12, 28)) == 1.75
+    assert compute_cost_usd("gemini-3.1-flash-lite", tokens, as_of=date(2027, 1, 1)) == 1.75
+
+    est = estimate_worst_case_cost_usd(
+        "gemini-3.1-flash-lite",
+        estimated_input_tokens=1000,
+        max_output_tokens=4000,
+        as_of=date(2026, 12, 28),
+    )
+    assert est == round((1000 / 1e6) * 0.25 + (4000 / 1e6) * 1.50, 8)
+
+    with pytest.raises(UnknownModelPricingError):
+        get_model_rate("gemini-unknown-model", as_of=date(2026, 12, 28))
 
 
 def test_date_aware_standard_pricing_and_thinking_tokens() -> None:

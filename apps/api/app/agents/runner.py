@@ -39,16 +39,23 @@ async def run_decision_pipeline(
     mode: ExecutionMode = "normal",
     case_id: str | None = None,
     cap_usd: float | None = None,
+    budget_manager: BudgetManager | None = None,
     run_timeout_seconds: float = DEFAULT_LIMITS.run_timeout_seconds,
     model_call_timeout_seconds: float = DEFAULT_LIMITS.model_call_timeout_seconds,
-    backoff_base_seconds: float = 0.05,
+    backoff_base_seconds: float = DEFAULT_LIMITS.retry_backoff_base_seconds,
+    backoff_jitter_seconds: float = DEFAULT_LIMITS.retry_backoff_jitter_seconds,
     pricing_date: date | datetime | None = None,
 ) -> GraphRunResult:
     cfg = settings or get_settings()
-    budget = BudgetManager(
-        cap_usd=cap_usd if cap_usd is not None else cfg.run_cost_cap_usd,
-        as_of=pricing_date,
+    budget = (
+        budget_manager
+        if budget_manager is not None
+        else BudgetManager(
+            cap_usd=cap_usd if cap_usd is not None else cfg.run_cost_cap_usd,
+            as_of=pricing_date,
+        )
     )
+    record_offset = len(budget.records)
     tool = search_tool or HonestEmptySearchTool()
     runtime = AgentRuntime(
         provider=provider,
@@ -57,6 +64,7 @@ async def run_decision_pipeline(
         settings=cfg,
         model_call_timeout_seconds=model_call_timeout_seconds,
         backoff_base_seconds=backoff_base_seconds,
+        backoff_jitter_seconds=backoff_jitter_seconds,
     )
     compiled = build_decision_graph(runtime)
     initial_state: dict[str, Any] = {
@@ -81,7 +89,7 @@ async def run_decision_pipeline(
         raw_invented_citations=final_state.get("raw_invented_citations", []),
         execution_log=final_state.get("execution_log", []),
         budget_summary=summary,
-        usage_records=[r.model_dump(mode="json") for r in budget.records],
+        usage_records=[r.model_dump(mode="json") for r in budget.records_since(record_offset)],
     )
 
 
@@ -95,16 +103,23 @@ async def run_baseline_pipeline(
     mode: ExecutionMode = "normal",
     case_id: str | None = None,
     cap_usd: float | None = None,
+    budget_manager: BudgetManager | None = None,
     run_timeout_seconds: float = DEFAULT_LIMITS.run_timeout_seconds,
     model_call_timeout_seconds: float = DEFAULT_LIMITS.model_call_timeout_seconds,
-    backoff_base_seconds: float = 0.05,
+    backoff_base_seconds: float = DEFAULT_LIMITS.retry_backoff_base_seconds,
+    backoff_jitter_seconds: float = DEFAULT_LIMITS.retry_backoff_jitter_seconds,
     pricing_date: date | datetime | None = None,
 ) -> tuple[BaselineRunResult, BudgetSummary, list[dict[str, Any]]]:
     cfg = settings or get_settings()
-    budget = BudgetManager(
-        cap_usd=cap_usd if cap_usd is not None else cfg.run_cost_cap_usd,
-        as_of=pricing_date,
+    budget = (
+        budget_manager
+        if budget_manager is not None
+        else BudgetManager(
+            cap_usd=cap_usd if cap_usd is not None else cfg.run_cost_cap_usd,
+            as_of=pricing_date,
+        )
     )
+    record_offset = len(budget.records)
     tool = search_tool or HonestEmptySearchTool()
     runtime = AgentRuntime(
         provider=provider,
@@ -113,6 +128,7 @@ async def run_baseline_pipeline(
         settings=cfg,
         model_call_timeout_seconds=model_call_timeout_seconds,
         backoff_base_seconds=backoff_base_seconds,
+        backoff_jitter_seconds=backoff_jitter_seconds,
     )
     result = await asyncio.wait_for(
         run_baseline(
@@ -125,4 +141,8 @@ async def run_baseline_pipeline(
         timeout=run_timeout_seconds,
     )
     summary = await budget.summary()
-    return result, summary, [r.model_dump(mode="json") for r in budget.records]
+    return (
+        result,
+        summary,
+        [r.model_dump(mode="json") for r in budget.records_since(record_offset)],
+    )

@@ -41,6 +41,7 @@ async def run_financial(state: DecisionState, runtime: AgentRuntime) -> dict:
             max_transient_retries=runtime.max_transient_retries,
             max_schema_repairs=runtime.max_schema_repairs,
             backoff_base_seconds=runtime.backoff_base_seconds,
+            backoff_jitter_seconds=runtime.backoff_jitter_seconds,
         )
         computed = calculate_scenarios(parsed.scenarios)
         return {

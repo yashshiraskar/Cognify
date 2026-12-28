@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import random
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -52,6 +53,34 @@ def _parse_and_validate[T: BaseModel](
     return parsed, None
 
 
+def compute_retry_delay_seconds(
+    retry_index: int,
+    *,
+    base_seconds: float = DEFAULT_LIMITS.retry_backoff_base_seconds,
+    max_jitter_seconds: float = DEFAULT_LIMITS.retry_backoff_jitter_seconds,
+    jitter_fn: Callable[[float, float], float] | None = None,
+) -> float:
+    """Compute exponential backoff delay with small bounded random jitter.
+
+    retry_index=1 -> base * 1 + [0, max_jitter] (default ~2.0-2.5s)
+    retry_index=2 -> base * 2 + [0, max_jitter] (default ~4.0-4.5s)
+    """
+    if retry_index < 1:
+        raise ValueError("retry_index must be >= 1.")
+    if base_seconds < 0:
+        raise ValueError("base_seconds must be >= 0.")
+    if max_jitter_seconds < 0:
+        raise ValueError("max_jitter_seconds must be >= 0.")
+    exponential = base_seconds * (2 ** (retry_index - 1))
+    if max_jitter_seconds == 0:
+        return exponential
+    sampler = jitter_fn if jitter_fn is not None else random.uniform
+    jitter = sampler(0.0, max_jitter_seconds)
+    # Clamp jitter strictly inside [0.0, max_jitter_seconds].
+    jitter = max(0.0, min(max_jitter_seconds, float(jitter)))
+    return exponential + jitter
+
+
 async def execute_structured_call[T: BaseModel](
     *,
     provider: LLMProvider,
@@ -67,7 +96,9 @@ async def execute_structured_call[T: BaseModel](
     timeout_seconds: float = DEFAULT_LIMITS.model_call_timeout_seconds,
     max_transient_retries: int = DEFAULT_LIMITS.max_transient_retries,
     max_schema_repairs: int = DEFAULT_LIMITS.max_schema_repairs,
-    backoff_base_seconds: float = 0.05,
+    backoff_base_seconds: float = DEFAULT_LIMITS.retry_backoff_base_seconds,
+    backoff_jitter_seconds: float = DEFAULT_LIMITS.retry_backoff_jitter_seconds,
+    jitter_fn: Callable[[float, float], float] | None = None,
     temperature: float = 0.2,
     semantic_validator: Callable[[T], list[str]] | None = None,
 ) -> tuple[T, str, int]:
@@ -177,7 +208,13 @@ async def execute_structured_call[T: BaseModel](
             if transient_retries_used < max_transient_retries:
                 transient_retries_used += 1
                 current_kind = "retry"
-                await asyncio.sleep(backoff_base_seconds * (2 ** (transient_retries_used - 1)))
+                delay = compute_retry_delay_seconds(
+                    transient_retries_used,
+                    base_seconds=backoff_base_seconds,
+                    max_jitter_seconds=backoff_jitter_seconds,
+                    jitter_fn=jitter_fn,
+                )
+                await asyncio.sleep(delay)
                 continue
             raise LLMTimeoutError(
                 f"[{agent_key}] Timed out after {timeout_seconds}s ({attempt_num} attempt(s))."
@@ -200,7 +237,13 @@ async def execute_structured_call[T: BaseModel](
             if transient_retries_used < max_transient_retries:
                 transient_retries_used += 1
                 current_kind = "retry"
-                await asyncio.sleep(backoff_base_seconds * (2 ** (transient_retries_used - 1)))
+                delay = compute_retry_delay_seconds(
+                    transient_retries_used,
+                    base_seconds=backoff_base_seconds,
+                    max_jitter_seconds=backoff_jitter_seconds,
+                    jitter_fn=jitter_fn,
+                )
+                await asyncio.sleep(delay)
                 continue
             raise
 

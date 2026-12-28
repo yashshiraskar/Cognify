@@ -90,6 +90,7 @@ class BudgetManager:
                 tokens=tokens,
                 reserved_usd=round(reserved, 8),
                 actual_cost_usd=actual,
+                cumulative_spent_usd=self._spent_usd,
                 latency_ms=latency_ms,
                 max_output_tokens=max_output_tokens,
                 succeeded=succeeded,
@@ -126,6 +127,7 @@ class BudgetManager:
                         tokens=TokenUsage(),
                         reserved_usd=round(released, 8),
                         actual_cost_usd=0.0,
+                        cumulative_spent_usd=self._spent_usd,
                         latency_ms=latency_ms,
                         max_output_tokens=max(1, max_output_tokens),
                         succeeded=False,
@@ -133,6 +135,20 @@ class BudgetManager:
                     )
                 )
             return released
+
+    def restore_records(self, prior_records: list[ModelCallUsage]) -> None:
+        """Restore settled usage records from previously completed cases during safe resume.
+
+        Ensures resumed runs continue deducting against the original global cap instead of
+        resetting spend to zero.
+        """
+        self._records = list(prior_records)
+        self._spent_usd = round(sum(r.actual_cost_usd for r in self._records), 8)
+        self._active_reservations.clear()
+        self._exhausted = self._spent_usd > self.cap_usd + 1e-12
+
+    def records_since(self, offset: int) -> list[ModelCallUsage]:
+        return list(self._records[offset:])
 
     async def can_afford(
         self,

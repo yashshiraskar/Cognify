@@ -72,6 +72,7 @@ async def run_baseline(
         max_transient_retries=runtime.max_transient_retries,
         max_schema_repairs=runtime.max_schema_repairs,
         backoff_base_seconds=runtime.backoff_base_seconds,
+        backoff_jitter_seconds=runtime.backoff_jitter_seconds,
     )
 
     # Count invented citations on RAW output BEFORE verifier cleanup.

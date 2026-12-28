@@ -23,6 +23,13 @@ class ModelRate:
 
 STANDARD_RATES: tuple[ModelRate, ...] = (
     ModelRate(
+        model_id="gemini-3.1-flash-lite",
+        input_usd_per_1m=0.25,
+        output_usd_per_1m=1.50,
+        effective_from=date(2026, 1, 1),
+        effective_until=None,
+    ),
+    ModelRate(
         model_id="gemini-3.5-flash-lite",
         input_usd_per_1m=0.30,
         output_usd_per_1m=2.50,

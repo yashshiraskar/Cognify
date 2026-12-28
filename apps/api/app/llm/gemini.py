@@ -9,6 +9,7 @@ Accounted for google-genai==3.12.0 (SDK 3.x):
 """
 
 import time
+from typing import Any
 
 import httpx2
 from google import genai
@@ -25,6 +26,112 @@ from app.llm.base import (
     LLMTransientError,
 )
 from app.schemas.usage import TokenUsage
+
+STRIPPED_SCHEMA_KEYWORDS: frozenset[str] = frozenset(
+    {
+        "minLength",
+        "maxLength",
+        "minItems",
+        "maxItems",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+        "multipleOf",
+        "title",
+        "default",
+        "propertyOrdering",
+    }
+)
+
+
+def _dereference_json_schema(node: Any, defs: dict[str, Any]) -> Any:
+    if isinstance(node, dict):
+        if "$ref" in node:
+            ref_name = str(node["$ref"]).rsplit("/", 1)[-1]
+            resolved = _dereference_json_schema(defs[ref_name], defs)
+            extras = {k: v for k, v in node.items() if k != "$ref"}
+            if isinstance(resolved, dict) and extras:
+                merged = dict(resolved)
+                for key, value in extras.items():
+                    merged[key] = _dereference_json_schema(value, defs)
+                return merged
+            return resolved
+        return {
+            key: _dereference_json_schema(value, defs)
+            for key, value in node.items()
+            if key != "$defs"
+        }
+    if isinstance(node, list):
+        return [_dereference_json_schema(item, defs) for item in node]
+    return node
+
+
+def _strip_schema_constraints(node: Any) -> Any:
+    if isinstance(node, dict):
+        cleaned: dict[str, Any] = {}
+        for key, value in node.items():
+            if key in STRIPPED_SCHEMA_KEYWORDS:
+                continue
+            if key == "properties" and isinstance(value, dict):
+                # Preserve actual model field names (e.g., `title` on StrategyOption).
+                cleaned[key] = {
+                    prop_name: _strip_schema_constraints(prop_schema)
+                    for prop_name, prop_schema in value.items()
+                }
+            else:
+                cleaned[key] = _strip_schema_constraints(value)
+        return cleaned
+    if isinstance(node, list):
+        return [_strip_schema_constraints(item) for item in node]
+    return node
+
+
+def _normalize_nullable_anyof(node: Any) -> Any:
+    """Convert Pydantic's `anyOf: [{type: X}, {type: null}]` into `nullable: true` cleanly
+    while preserving multi-branch non-null unions verbatim."""
+    if isinstance(node, dict):
+        if "anyOf" in node and isinstance(node["anyOf"], list):
+            branches = node["anyOf"]
+            non_null = [
+                b for b in branches if not (isinstance(b, dict) and b.get("type") == "null")
+            ]
+            has_null = len(non_null) < len(branches)
+            if has_null and len(non_null) == 1 and isinstance(non_null[0], dict):
+                merged = _normalize_nullable_anyof(non_null[0])
+                for key, value in node.items():
+                    if key != "anyOf":
+                        merged[key] = _normalize_nullable_anyof(value)
+                merged["nullable"] = True
+                return merged
+        return {
+            key: {
+                prop_name: _normalize_nullable_anyof(prop_schema)
+                for prop_name, prop_schema in value.items()
+            }
+            if key == "properties" and isinstance(value, dict)
+            else _normalize_nullable_anyof(value)
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [_normalize_nullable_anyof(item) for item in node]
+    return node
+
+
+def build_gemini_response_schema(schema: type[BaseModel]) -> dict[str, Any]:
+    """Build a Gemini-compatible JSON Schema preserving structure without FSM-heavy bounds.
+
+    Uses standard JSON Schema from Pydantic, inlines `$defs`, collapses nullable `anyOf`
+    into `nullable: true`, and strips quantifier/bound/metadata keywords that inflate
+    Gemini's serving grammar state count. Full Pydantic validation (`schema.model_validate`)
+    remains authoritative after generation.
+    """
+    raw = schema.model_json_schema()
+    defs = raw.get("$defs", {}) if isinstance(raw, dict) else {}
+    inlined = _dereference_json_schema(raw, defs)
+    stripped = _strip_schema_constraints(inlined)
+    normalized: dict[str, Any] = _normalize_nullable_anyof(stripped)
+    return normalized
 
 
 def build_http_options(
@@ -52,7 +159,7 @@ def build_generation_config(
     return types.GenerateContentConfig(
         system_instruction=request.system_instruction,
         response_mime_type="application/json",
-        response_schema=schema,
+        response_json_schema=build_gemini_response_schema(schema),
         temperature=request.temperature,
         max_output_tokens=request.max_output_tokens,
         http_options=build_http_options(

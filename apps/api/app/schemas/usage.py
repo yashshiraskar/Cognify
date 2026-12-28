@@ -24,6 +24,7 @@ class ModelCallUsage(BaseModel):
     tokens: TokenUsage
     reserved_usd: float = Field(ge=0)
     actual_cost_usd: float = Field(ge=0)
+    cumulative_spent_usd: float = Field(default=0.0, ge=0)
     latency_ms: int = Field(ge=0)
     max_output_tokens: int = Field(ge=1)
     succeeded: bool = True

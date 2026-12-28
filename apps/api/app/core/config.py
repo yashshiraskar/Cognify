@@ -57,6 +57,7 @@ class Settings(BaseSettings):
 
     # Guardrails & hard limits
     run_cost_cap_usd: float = Field(default=0.50, ge=0.01)
+    eval_total_cap_usd: float = Field(default=2.50, ge=0.01)
     daily_run_limit: int = Field(default=10, ge=0)
     global_daily_spend_usd: float = Field(default=10.00, ge=0.0)
 

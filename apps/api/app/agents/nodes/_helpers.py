@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from app.core.config import Settings
+from app.core.limits import DEFAULT_LIMITS
 from app.llm.base import LLMProvider
 from app.llm.budget import BudgetManager
 from app.schemas.analysis import AnalysisRequest, ExecutionMode
@@ -16,10 +17,11 @@ class AgentRuntime:
     budget: BudgetManager
     search_tool: SearchTool
     settings: Settings
-    model_call_timeout_seconds: float = 90.0
-    max_transient_retries: int = 2
-    max_schema_repairs: int = 1
-    backoff_base_seconds: float = 0.05
+    model_call_timeout_seconds: float = DEFAULT_LIMITS.model_call_timeout_seconds
+    max_transient_retries: int = DEFAULT_LIMITS.max_transient_retries
+    max_schema_repairs: int = DEFAULT_LIMITS.max_schema_repairs
+    backoff_base_seconds: float = DEFAULT_LIMITS.retry_backoff_base_seconds
+    backoff_jitter_seconds: float = DEFAULT_LIMITS.retry_backoff_jitter_seconds
 
 
 def resolve_model(agent_key: str, mode: ExecutionMode, settings: Settings) -> str:
