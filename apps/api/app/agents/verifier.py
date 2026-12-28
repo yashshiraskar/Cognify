@@ -6,10 +6,39 @@ evidence pack — NOT that the excerpt semantically supports the claim.
 Therefore verified-by-ID claims are labelled `source-cited`, never `verified`.
 """
 
+import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from app.schemas.evidence import Claim, EvidenceItem, ObjectionRuling
 from app.schemas.report import CriterionScore, StrategyOption
+
+_NON_WORD_RE = re.compile(r"[\W_]+")
+
+
+def _normalize_dedupe_key(text: str) -> str:
+    return _NON_WORD_RE.sub(" ", text.lower()).strip()
+
+
+def dedupe_preserve_order(items: Iterable[str]) -> list[str]:
+    """Strip entries, drop blanks, and deduplicate by normalized lowercase key."""
+    seen: set[str] = set()
+    result: list[str] = []
+    for raw in items:
+        cleaned = raw.strip()
+        if not cleaned:
+            continue
+        key = _normalize_dedupe_key(cleaned)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        result.append(cleaned)
+    return result
+
+
+def format_neutral_findings(items: Iterable[str], *, prefix: str) -> list[str]:
+    """Deduplicate upstream findings and apply neutral user-facing phrasing."""
+    return [f"{prefix}{item}" for item in dedupe_preserve_order(items)]
 
 
 @dataclass

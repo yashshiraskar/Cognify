@@ -186,3 +186,4 @@ class DecisionReport(BaseModel):
     downgraded_claim_ids: list[str] = Field(default_factory=list)
     revision_count: int = 0
     is_synthetic_evidence: bool = False
+    not_applicable_notes: list[NotApplicableNote] = Field(default_factory=list)
