@@ -307,8 +307,8 @@ def test_run_judge_triggers_repair_when_upstream_risks_or_assumptions_dropped() 
 
 
 def test_run_judge_detects_assumptions_inside_upstream_claims_only() -> None:
-    bad_judge = _make_judge_output(assumptions=[], missing_evidence=[])
-    good_judge = _make_judge_output(missing_evidence=[])
+    bad_judge = _make_judge_output(assumptions=[], missing_evidence=[], rulings=[])
+    good_judge = _make_judge_output(missing_evidence=[], rulings=[])
 
     provider = FakeLLMProvider(responses={"JudgeOutput": [bad_judge, good_judge]})
     runtime = AgentRuntime(

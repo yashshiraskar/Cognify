@@ -32,7 +32,12 @@ from app.tools.search import HonestEmptySearchTool
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
-def _make_fake_handler(*, needs_financial: bool = True, high_objection: bool = True):
+def _make_fake_handler(
+    *,
+    needs_financial: bool = True,
+    high_objection: bool = True,
+    include_rulings: bool = True,
+):
     def handler(request, schema, idx):
         name = schema.__name__
         if name == "PlanOutput":
@@ -139,15 +144,19 @@ def _make_fake_handler(*, needs_financial: bool = True, high_objection: bool = T
                         is_key_claim=True,
                     )
                 ],
-                rulings=[
-                    ObjectionRuling(
-                        objection_id="O1",
-                        target_claim_id="C1",
-                        severity="high" if high_objection else "low",
-                        status="addressed",
-                        ruling="Addressed by downgrading claim.",
-                    )
-                ],
+                rulings=(
+                    [
+                        ObjectionRuling(
+                            objection_id="O1",
+                            target_claim_id="C1",
+                            severity="high" if high_objection else "low",
+                            status="addressed",
+                            ruling="Addressed by downgrading claim.",
+                        )
+                    ]
+                    if include_rulings
+                    else []
+                ),
                 would_change_if=["Verified data reverses cost ratio."],
                 limitations=["No live search used."],
                 assumptions=[
@@ -217,7 +226,11 @@ def test_normal_mode_uses_flash_lite_for_planner_and_max_one_revision() -> None:
 
 def test_quick_mode_skips_financial_devils_advocate_and_revision() -> None:
     provider = FakeLLMProvider(
-        handler=_make_fake_handler(needs_financial=True, high_objection=True)
+        handler=_make_fake_handler(
+            needs_financial=True,
+            high_objection=True,
+            include_rulings=False,
+        )
     )
     req = AnalysisRequest(
         question="Should we rebuild onboarding wizard or build SSO first this quarter?",
