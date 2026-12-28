@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.common import ConfidenceLevel
 from app.schemas.evidence import (
@@ -98,6 +98,21 @@ class CriterionScore(BaseModel):
     rating: Literal["strong", "moderate", "weak", "uncertain"] = "uncertain"
 
 
+class NotApplicableNote(BaseModel):
+    """Explicit explanation when a Judge category is genuinely not applicable."""
+
+    category: Literal["assumptions", "risks_and_opportunities", "missing_evidence"]
+    reason: str = Field(min_length=5, max_length=400)
+
+    @field_validator("reason")
+    @classmethod
+    def _validate_reason_not_blank(cls, value: str) -> str:
+        stripped = value.strip()
+        if len(stripped) < 5:
+            raise ValueError("reason must contain at least 5 non-whitespace characters.")
+        return stripped
+
+
 class JudgeOutput(BaseModel):
     """Judge synthesis before deterministic code verification & confidence scoring."""
 
@@ -114,6 +129,7 @@ class JudgeOutput(BaseModel):
     would_change_if: list[str] = Field(min_length=1, max_length=8)
     limitations: list[str] = Field(min_length=1, max_length=10)
     missing_evidence: list[str] = Field(default_factory=list, max_length=10)
+    not_applicable_notes: list[NotApplicableNote] = Field(default_factory=list, max_length=3)
 
 
 class BaselineOutput(BaseModel):

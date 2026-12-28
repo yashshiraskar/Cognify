@@ -16,7 +16,7 @@ from app.agents.runner import run_decision_pipeline
 from app.core.config import Settings
 from app.llm.fake import FakeLLMProvider
 from app.schemas.analysis import AnalysisRequest, PlanOutput
-from app.schemas.evidence import Claim, Objection, ObjectionRuling, ResearchOutput
+from app.schemas.evidence import Assumption, Claim, Objection, ObjectionRuling, ResearchOutput
 from app.schemas.report import (
     BaselineOutput,
     DevilsAdvocateOutput,
@@ -150,6 +150,15 @@ def _make_fake_handler(*, needs_financial: bool = True, high_objection: bool = T
                 ],
                 would_change_if=["Verified data reverses cost ratio."],
                 limitations=["No live search used."],
+                assumptions=[
+                    Assumption(
+                        id="A1",
+                        text="Key market assumption holds.",
+                        impact_if_wrong="Alters cost-benefit ratio.",
+                        severity="medium",
+                    )
+                ],
+                missing_evidence=["Independent market benchmark missing."],
             )
         if name == "BaselineOutput":
             return BaselineOutput(

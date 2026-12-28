@@ -14,6 +14,7 @@ from app.llm.budget import BudgetManager
 from app.llm.fake import FakeLLMProvider
 from app.schemas.analysis import AnalysisRequest, PlanOutput
 from app.schemas.evidence import (
+    Assumption,
     Claim,
     EvidenceItem,
     EvidencePack,
@@ -215,6 +216,14 @@ def test_compiled_graph_completes_when_revision_raises_llm_error() -> None:
                 ],
                 would_change_if=["Pilots close early."],
                 limitations=["Optional revision skipped."],
+                assumptions=[
+                    Assumption(
+                        id="A1",
+                        text="Monthly burn remains stable.",
+                        impact_if_wrong="Runway shortens materially.",
+                        severity="medium",
+                    )
+                ],
             )
         raise RuntimeError(f"Unexpected schema {name}")
 

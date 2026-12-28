@@ -14,7 +14,7 @@ from app.llm.base import LLMError
 from app.llm.budget import BudgetExhaustedError, BudgetManager
 from app.llm.fake import FakeLLMProvider
 from app.schemas.analysis import AnalysisRequest, PlanOutput
-from app.schemas.evidence import Claim, Objection, ObjectionRuling, ResearchOutput
+from app.schemas.evidence import Assumption, Claim, Objection, ObjectionRuling, ResearchOutput
 from app.schemas.report import (
     BaselineOutput,
     DevilsAdvocateOutput,
@@ -112,6 +112,15 @@ def _make_handler(*, fail_on_schema_call: dict[str, int] | None = None):
                 ],
                 would_change_if=["Evidence reverses cost ratio."],
                 limitations=["Synthetic test fixture."],
+                assumptions=[
+                    Assumption(
+                        id="A1",
+                        text="Key operational assumption holds.",
+                        impact_if_wrong="Changes optimal option.",
+                        severity="medium",
+                    )
+                ],
+                missing_evidence=["Primary operational data missing."],
             )
         if name == "BaselineOutput":
             return BaselineOutput(

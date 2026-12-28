@@ -151,6 +151,7 @@ def _minimal_handler(request, schema, idx):
             ],
             would_change_if=["New empirical data appears."],
             limitations=["Synthetic fixture used."],
+            missing_evidence=["Empirical validation data missing."],
         )
     if name == "BaselineOutput":
         return BaselineOutput(
@@ -172,6 +173,7 @@ def _minimal_handler(request, schema, idx):
             ],
             would_change_if=["New empirical data appears."],
             limitations=["Synthetic fixture used."],
+            missing_evidence=["Empirical validation data missing."],
         )
     raise RuntimeError(f"Unexpected schema {name}")
 
