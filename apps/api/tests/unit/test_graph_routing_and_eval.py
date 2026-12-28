@@ -240,8 +240,22 @@ def test_eval_pipeline_fairness_blind_anonymization_and_rubric_freeze() -> None:
         handler=_make_fake_handler(needs_financial=False, high_objection=False)
     )
     settings = Settings()
-    out1 = asyncio.run(run_evaluation(provider=provider, settings=settings, seed=42))
-    out2 = asyncio.run(run_evaluation(provider=provider, settings=settings, seed=42))
+    out1 = asyncio.run(
+        run_evaluation(
+            provider=provider,
+            settings=settings,
+            seed=42,
+            requests_per_minute=1_000_000.0,
+        )
+    )
+    out2 = asyncio.run(
+        run_evaluation(
+            provider=provider,
+            settings=settings,
+            seed=42,
+            requests_per_minute=1_000_000.0,
+        )
+    )
 
     # Every single call across ALL 10 cases (including Planner & Baseline) used gemini-3.8-flash
     assert all(req.model == "gemini-3.8-flash" for req, _ in provider.calls)

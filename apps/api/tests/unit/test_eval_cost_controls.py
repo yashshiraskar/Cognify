@@ -160,6 +160,7 @@ def test_eval_total_cap_default_and_shared_budget_across_baseline_and_graph(
             output_dir=tmp_path / "blind",
             private_dir=tmp_path / "private",
             pricing_date=date(2026, 12, 28),
+            requests_per_minute=1_000_000.0,
         )
     )
     assert out["bundle"]["run_status"] == "completed"
@@ -195,6 +196,7 @@ def test_one_case_smoke_test_uses_identical_eval_pipeline(tmp_path: Path) -> Non
             output_dir=blind_dir,
             private_dir=priv_dir,
             pricing_date=date(2026, 12, 28),
+            requests_per_minute=1_000_000.0,
         )
     )
     assert res["bundle"]["selected_case_ids"] == ["case_01"]
@@ -225,6 +227,7 @@ def test_global_cap_exhaustion_stops_eval_and_preserves_completed_cases(tmp_path
                 output_dir=blind_dir,
                 private_dir=priv_dir,
                 pricing_date=date(2026, 12, 28),
+                requests_per_minute=1_000_000.0,
             )
         )
     saved = json.loads((priv_dir / "audit_raw_results.json").read_text(encoding="utf-8"))
@@ -251,6 +254,7 @@ def test_incremental_save_and_safe_resume_skips_completed_cases(tmp_path: Path) 
                 output_dir=blind_dir,
                 private_dir=priv_dir,
                 pricing_date=date(2026, 12, 28),
+                requests_per_minute=1_000_000.0,
             )
         )
 
@@ -275,6 +279,7 @@ def test_incremental_save_and_safe_resume_skips_completed_cases(tmp_path: Path) 
             output_dir=blind_dir,
             private_dir=priv_dir,
             pricing_date=date(2026, 12, 28),
+            requests_per_minute=1_000_000.0,
         )
     )
     assert resumed["bundle"]["run_status"] == "completed"
@@ -299,6 +304,7 @@ def test_incremental_save_and_safe_resume_skips_completed_cases(tmp_path: Path) 
             output_dir=blind_dir,
             private_dir=priv_dir,
             pricing_date=date(2026, 12, 28),
+            requests_per_minute=1_000_000.0,
         )
     )
     assert rerun["bundle"]["skipped_case_ids"] == []

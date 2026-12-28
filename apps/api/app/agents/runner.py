@@ -12,6 +12,7 @@ from app.core.config import Settings, get_settings
 from app.core.limits import DEFAULT_LIMITS
 from app.llm.base import LLMProvider
 from app.llm.budget import BudgetManager
+from app.llm.rate_limiter import ModelRateLimiter
 from app.schemas.analysis import AnalysisRequest, ExecutionMode
 from app.schemas.evidence import EvidencePack
 from app.schemas.report import DecisionReport
@@ -40,6 +41,7 @@ async def run_decision_pipeline(
     case_id: str | None = None,
     cap_usd: float | None = None,
     budget_manager: BudgetManager | None = None,
+    rate_limiter: ModelRateLimiter | None = None,
     run_timeout_seconds: float = DEFAULT_LIMITS.run_timeout_seconds,
     model_call_timeout_seconds: float = DEFAULT_LIMITS.model_call_timeout_seconds,
     backoff_base_seconds: float = DEFAULT_LIMITS.retry_backoff_base_seconds,
@@ -65,6 +67,7 @@ async def run_decision_pipeline(
         model_call_timeout_seconds=model_call_timeout_seconds,
         backoff_base_seconds=backoff_base_seconds,
         backoff_jitter_seconds=backoff_jitter_seconds,
+        rate_limiter=rate_limiter,
     )
     compiled = build_decision_graph(runtime)
     initial_state: dict[str, Any] = {
@@ -104,6 +107,7 @@ async def run_baseline_pipeline(
     case_id: str | None = None,
     cap_usd: float | None = None,
     budget_manager: BudgetManager | None = None,
+    rate_limiter: ModelRateLimiter | None = None,
     run_timeout_seconds: float = DEFAULT_LIMITS.run_timeout_seconds,
     model_call_timeout_seconds: float = DEFAULT_LIMITS.model_call_timeout_seconds,
     backoff_base_seconds: float = DEFAULT_LIMITS.retry_backoff_base_seconds,
@@ -129,6 +133,7 @@ async def run_baseline_pipeline(
         model_call_timeout_seconds=model_call_timeout_seconds,
         backoff_base_seconds=backoff_base_seconds,
         backoff_jitter_seconds=backoff_jitter_seconds,
+        rate_limiter=rate_limiter,
     )
     result = await asyncio.wait_for(
         run_baseline(

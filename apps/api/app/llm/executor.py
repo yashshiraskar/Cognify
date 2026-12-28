@@ -19,6 +19,7 @@ from app.llm.base import (
 )
 from app.llm.budget import BudgetManager
 from app.llm.pricing import estimate_input_tokens
+from app.llm.rate_limiter import ModelRateLimiter
 from app.schemas.usage import TokenUsage
 
 
@@ -99,6 +100,7 @@ async def execute_structured_call[T: BaseModel](
     backoff_base_seconds: float = DEFAULT_LIMITS.retry_backoff_base_seconds,
     backoff_jitter_seconds: float = DEFAULT_LIMITS.retry_backoff_jitter_seconds,
     jitter_fn: Callable[[float, float], float] | None = None,
+    rate_limiter: ModelRateLimiter | None = None,
     temperature: float = 0.2,
     semantic_validator: Callable[[T], list[str]] | None = None,
 ) -> tuple[T, str, int]:
@@ -122,6 +124,11 @@ async def execute_structured_call[T: BaseModel](
 
     serialized_schema = json.dumps(schema.model_json_schema(), ensure_ascii=True)
     while True:
+        # Acquire rate-limit slot BEFORE reserving budget so waiting calls never
+        # hold unnecessary reservations and cancel cleanly.
+        if rate_limiter is not None:
+            await rate_limiter.acquire(model)
+
         attempt_num += 1
         est_input = estimate_input_tokens(
             system_instruction + "\n" + current_prompt,
@@ -243,8 +250,18 @@ async def execute_structured_call[T: BaseModel](
                     max_jitter_seconds=backoff_jitter_seconds,
                     jitter_fn=jitter_fn,
                 )
-                await asyncio.sleep(delay)
+                if rate_limiter is not None and (
+                    exc.code == "llm_rate_limited" or exc.retry_after_seconds is not None
+                ):
+                    effective_wait = max(delay, exc.retry_after_seconds or 0.0)
+                    await rate_limiter.record_rate_limit(model, effective_wait)
+                else:
+                    await asyncio.sleep(delay)
                 continue
+            if rate_limiter is not None and (
+                exc.code == "llm_rate_limited" or exc.retry_after_seconds is not None
+            ):
+                await rate_limiter.record_rate_limit(model, exc.retry_after_seconds)
             raise
 
         except asyncio.CancelledError:

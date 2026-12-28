@@ -201,6 +201,7 @@ def test_fix2_and_fix3_separate_private_dir_and_single_evidence_fetch(tmp_path: 
             settings=Settings(),
             output_dir=blind_dir,
             private_dir=private_dir,
+            requests_per_minute=1_000_000.0,
         )
     )
     assert (blind_dir / "blind_packet.json").exists()

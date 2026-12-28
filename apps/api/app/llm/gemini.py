@@ -25,6 +25,7 @@ from app.llm.base import (
     LLMTimeoutError,
     LLMTransientError,
 )
+from app.llm.rate_limiter import parse_retry_delay_seconds
 from app.schemas.usage import TokenUsage
 
 STRIPPED_SCHEMA_KEYWORDS: frozenset[str] = frozenset(
@@ -222,7 +223,14 @@ class GeminiProvider:
             code = getattr(exc, "code", None)
             if code in (401, 403):
                 raise LLMAuthError(f"Gemini auth error (HTTP {code}).") from exc
-            if code == 429 or (isinstance(code, int) and 500 <= code < 600):
+            if code == 429:
+                retry_after = parse_retry_delay_seconds(exc)
+                raise LLMTransientError(
+                    "Gemini transient error (HTTP 429).",
+                    code="llm_rate_limited",
+                    retry_after_seconds=retry_after,
+                ) from exc
+            if isinstance(code, int) and 500 <= code < 600:
                 raise LLMTransientError(f"Gemini transient error (HTTP {code}).") from exc
             raise LLMError(
                 f"Gemini API error (HTTP {code}).",

@@ -8,6 +8,8 @@ class ExecutionLimits:
     model_call_timeout_seconds: int = 90
     tool_call_timeout_seconds: int = 15
     run_timeout_seconds: int = 480
+    eval_run_timeout_seconds: int = 1800
+    eval_requests_per_minute: float = 10.0
     max_transient_retries: int = 2
     retry_backoff_base_seconds: float = 2.0
     retry_backoff_jitter_seconds: float = 0.5

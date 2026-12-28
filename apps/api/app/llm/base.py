@@ -22,8 +22,15 @@ class LLMError(Exception):
 class LLMTransientError(LLMError):
     """Transient network, 429 rate-limit, or 5xx upstream failure (eligible for explicit retry)."""
 
-    def __init__(self, message: str, *, code: str = "llm_transient") -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str = "llm_transient",
+        retry_after_seconds: float | None = None,
+    ) -> None:
         super().__init__(message, code=code, retryable=True)
+        self.retry_after_seconds = retry_after_seconds
 
 
 class LLMTimeoutError(LLMTransientError):

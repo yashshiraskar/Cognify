@@ -30,6 +30,7 @@ from app.core.config import Settings, get_settings
 from app.llm.base import LLMProvider
 from app.llm.budget import BudgetExhaustedError, BudgetManager
 from app.llm.factory import build_provider
+from app.llm.rate_limiter import ModelRateLimiter
 from app.schemas.analysis import AnalysisRequest
 from app.schemas.report import DecisionReport
 from app.schemas.usage import ModelCallUsage
@@ -216,6 +217,9 @@ async def run_evaluation(
     case_ids: list[str] | None = None,
     total_cap_usd: float | None = None,
     budget_manager: BudgetManager | None = None,
+    requests_per_minute: float | None = None,
+    rate_limiter: ModelRateLimiter | None = None,
+    run_timeout_seconds: float | None = None,
     rerun_completed: bool = False,
     pricing_date: date | datetime | None = None,
 ) -> dict[str, Any]:
@@ -238,6 +242,19 @@ async def run_evaluation(
         budget_manager
         if budget_manager is not None
         else BudgetManager(cap_usd=effective_cap, as_of=pricing_date)
+    )
+    # Single shared model-scoped rate limiter (default 10 RPM for eval).
+    effective_rpm = (
+        requests_per_minute if requests_per_minute is not None else cfg.eval_requests_per_minute
+    )
+    shared_limiter = (
+        rate_limiter
+        if rate_limiter is not None
+        else ModelRateLimiter(requests_per_minute=effective_rpm)
+    )
+    # Evaluation-specific run timeout (default 1800s); normal runs keep 480s.
+    effective_timeout = (
+        run_timeout_seconds if run_timeout_seconds is not None else cfg.eval_run_timeout_seconds
     )
 
     # Load prior completed cases for safe resume if present.
@@ -295,7 +312,7 @@ async def run_evaluation(
         case_usage_start = len(shared_budget.records)
 
         try:
-            # Single-prompt baseline (forced to llm_model_eval, sharing shared_budget)
+            # Single-prompt baseline (forced to llm_model_eval, sharing budget & rate limiter)
             base_res, _base_budget, base_usage = await run_baseline_pipeline(
                 request,
                 provider=provider,
@@ -305,10 +322,12 @@ async def run_evaluation(
                 mode="evaluation",
                 case_id=cid,
                 budget_manager=shared_budget,
+                rate_limiter=shared_limiter,
+                run_timeout_seconds=effective_timeout,
                 pricing_date=pricing_date,
             )
 
-            # LangGraph multi-agent workflow (forced to llm_model_eval, sharing shared_budget)
+            # LangGraph multi-agent workflow (forced to llm_model_eval, sharing budget & limiter)
             graph_res = await run_decision_pipeline(
                 request,
                 provider=provider,
@@ -318,6 +337,8 @@ async def run_evaluation(
                 mode="evaluation",
                 case_id=cid,
                 budget_manager=shared_budget,
+                rate_limiter=shared_limiter,
+                run_timeout_seconds=effective_timeout,
                 pricing_date=pricing_date,
             )
         except BudgetExhaustedError as exc:
@@ -465,6 +486,18 @@ def main() -> None:
         help="Override global evaluation cap USD (defaults to EVAL_TOTAL_CAP_USD = 2.50).",
     )
     parser.add_argument(
+        "--rpm",
+        type=float,
+        default=None,
+        help="Override shared model requests-per-minute limit (defaults to 10.0 RPM).",
+    )
+    parser.add_argument(
+        "--eval-timeout-seconds",
+        type=float,
+        default=None,
+        help="Override per-case evaluation timeout in seconds (defaults to 1800).",
+    )
+    parser.add_argument(
         "--rerun-completed",
         action="store_true",
         help="Explicitly rerun cases already marked completed in private audit_raw_results.json.",
@@ -491,6 +524,8 @@ def main() -> None:
             seed=args.seed,
             case_ids=args.cases,
             total_cap_usd=args.total_cap_usd,
+            requests_per_minute=args.rpm,
+            run_timeout_seconds=args.eval_timeout_seconds,
             rerun_completed=args.rerun_completed,
         )
     )
