@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     # Supabase Auth & Admin (server-only)
     supabase_url: str = Field(default="")
     supabase_secret_key: str = Field(default="")
+    supabase_jwt_jwks_url: str = Field(default="")
+    supabase_jwt_issuer: str = Field(default="")
+    supabase_jwt_audience: str = Field(default="authenticated")
+    supabase_jwt_algorithms: str = Field(default="ES256,RS256")
+    supabase_jwks_cache_seconds: int = Field(default=300, ge=30, le=86400)
+    supabase_jwks_timeout_seconds: float = Field(default=5.0, ge=0.5, le=30.0)
 
     # LLM & Search providers (backend-only; live search deferred to Phase 6)
     llm_provider: str = Field(default="gemini")
@@ -69,6 +75,30 @@ class Settings(BaseSettings):
     @property
     def cors_origins(self) -> list[str]:
         return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+
+    @property
+    def resolved_jwks_url(self) -> str:
+        explicit = self.supabase_jwt_jwks_url.strip()
+        if explicit:
+            return explicit
+        base = self.supabase_url.strip().rstrip("/")
+        return f"{base}/auth/v1/.well-known/jwks.json" if base else ""
+
+    @property
+    def resolved_jwt_issuer(self) -> str:
+        explicit = self.supabase_jwt_issuer.strip()
+        if explicit:
+            return explicit
+        base = self.supabase_url.strip().rstrip("/")
+        return f"{base}/auth/v1" if base else ""
+
+    @property
+    def jwt_allowed_algorithms(self) -> list[str]:
+        return [
+            alg.strip().upper()
+            for alg in self.supabase_jwt_algorithms.split(",")
+            if alg.strip()
+        ]
 
     @property
     def database_configured(self) -> bool:
