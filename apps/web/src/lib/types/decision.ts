@@ -27,6 +27,27 @@ export type NotApplicableCategory =
   | "risks_and_opportunities"
   | "missing_evidence";
 
+export interface ClarifyingQuestion {
+  id: string;
+  text: string;
+}
+
+export interface ClarifyingAnswer {
+  id: string;
+  text: string;
+}
+
+export interface AnalysisRequest {
+  question: string;
+  category: AnalysisCategory;
+  depth?: AnalysisDepth;
+  context?: string;
+  constraints?: string[];
+  clarifications?: ClarifyingAnswer[];
+  project_context?: string;
+  enabled_agents?: string[];
+}
+
 export interface EvidenceItem {
   source_id: string;
   title: string;
