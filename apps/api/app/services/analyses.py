@@ -265,8 +265,9 @@ class AnalysisService:
             await self._worker_repo.acquire_global_spend_lock()
             await self._worker_repo.acquire_user_quota_lock(owner_uuid)
             user_runs_today = await self._worker_repo.count_user_runs_today(owner_uuid)
-            recorded_spend = await self._worker_repo.sum_global_spend_today()
-            inflight_count = await self._worker_repo.count_inflight_runs()
+            recorded_spend, inflight_count = (
+                await self._worker_repo.get_global_daily_spend_state()
+            )
             check_daily_limits(
                 user_runs_today=user_runs_today,
                 daily_run_limit=self._daily_run_limit,

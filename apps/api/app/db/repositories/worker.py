@@ -25,6 +25,9 @@ _GLOBAL_SPEND_LOCK_SQL = text(
     "SELECT pg_advisory_xact_lock(hashtextextended('cognify:global_daily_spend', 0))"
 )
 _USER_QUOTA_LOCK_SQL = text("SELECT pg_advisory_xact_lock(hashtextextended(:lock_key, 0))")
+_GLOBAL_SPEND_STATE_SQL = text(
+    "SELECT recorded_spend_usd, inflight_count FROM public.get_global_daily_spend_state()"
+)
 
 
 def _utc_day_start() -> datetime:
@@ -50,6 +53,13 @@ class WorkerRepository:
 
     async def acquire_global_spend_lock(self) -> None:
         await self._session.execute(_GLOBAL_SPEND_LOCK_SQL)
+
+    async def get_global_daily_spend_state(self) -> tuple[Decimal, int]:
+        """Read global daily spend and in-flight count via the restricted SECURITY DEFINER fn."""
+        result = await self._session.execute(_GLOBAL_SPEND_STATE_SQL)
+        row = result.one()
+        spend = row[0] if isinstance(row[0], Decimal) else Decimal(str(row[0] or 0))
+        return spend, int(row[1] or 0)
 
     async def count_user_runs_today(
         self,

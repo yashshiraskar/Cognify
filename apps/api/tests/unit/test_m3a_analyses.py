@@ -170,8 +170,7 @@ def test_submit_analysis_handles_concurrent_idempotency_conflict_and_locks() -> 
     )
 
     worker_repo.count_user_runs_today.return_value = 0
-    worker_repo.sum_global_spend_today.return_value = Decimal("0.00")
-    worker_repo.count_inflight_runs.return_value = 0
+    worker_repo.get_global_daily_spend_state.return_value = (Decimal("0.00"), 0)
 
     service = AnalysisService(analysis_repo, worker_repo)
     resp, status_code = asyncio.run(
@@ -201,8 +200,7 @@ def test_submit_analysis_reraises_unrelated_integrity_error() -> None:
         Exception("violates foreign key constraint fk_analyses_project_same_user"),
     )
     worker_repo.count_user_runs_today.return_value = 0
-    worker_repo.sum_global_spend_today.return_value = Decimal("0.00")
-    worker_repo.count_inflight_runs.return_value = 0
+    worker_repo.get_global_daily_spend_state.return_value = (Decimal("0.00"), 0)
 
     service = AnalysisService(analysis_repo, worker_repo)
     with pytest.raises(IntegrityError):
@@ -300,8 +298,7 @@ def test_submit_analysis_creates_new_queued_and_returns_202() -> None:
     analysis_repo.create_queued.return_value = created
 
     worker_repo.count_user_runs_today.return_value = 1
-    worker_repo.sum_global_spend_today.return_value = Decimal("0.20")
-    worker_repo.count_inflight_runs.return_value = 1
+    worker_repo.get_global_daily_spend_state.return_value = (Decimal("0.20"), 1)
 
     service = AnalysisService(analysis_repo, worker_repo)
     resp, status_code = asyncio.run(
