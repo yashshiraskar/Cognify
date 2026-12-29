@@ -133,9 +133,7 @@ Cognify/
 ├── apps/
 │   ├── api/                 # FastAPI backend, LangGraph agents, LLM client, DB foundation & pytest suite
 │   └── web/                 # Next.js App Router frontend, shared components & feature views
-├── design/
-│   └── index.html           # Approved standalone HTML visual prototype & design reference
-├── docs/                    # Architecture, API contracts, database schema, design system & product plan
+├── docs/                    # Architecture, API contracts, database schema & product plan
 ├── evals/                   # 10-case blind evaluation suite, synthetic evidence fixtures & frozen rubric
 ├── supabase/
 │   └── migrations/          # SQL migration blueprints (9 tables + RLS policies)
@@ -143,8 +141,6 @@ Cognify/
 ├── .env.example             # Environment variable template (placeholders only)
 └── README.md
 ```
-
-> **`design/index.html`** is the approved standalone visual prototype and design reference. **`apps/web/`** is the actual Next.js application frontend.
 
 ---
 
@@ -267,7 +263,6 @@ npm run build
 - [System Architecture](./docs/ARCHITECTURE.md) — High-level component boundaries and data flow
 - [Database Schema & RLS](./docs/DATABASE_SCHEMA.md) — Table design, relationships, and Row Level Security model
 - [API Contracts](./docs/API_CONTRACTS.md) — Endpoint specifications, error envelope, and SSE protocol
-- [Design System](./docs/DESIGN_SYSTEM.md) — Approved dark editorial color tokens, typography, and component rules
 
 ---
 

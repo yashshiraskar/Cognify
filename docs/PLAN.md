@@ -50,7 +50,7 @@
 | **2 AI Core** | LangGraph pipeline + single-prompt baseline in terminal | Beats baseline on 10 fixed decision cases |
 | **3 Data & API** | Supabase migrations, RLS, JWT verification, SQLAlchemy, core REST routes | Two-user isolation tests pass |
 | **4 Execution** | Postgres row-lock worker queue, checkpoints, SSE replay, cancel/retry, caps | Killed run resumes without losing finished steps |
-| **5 Frontend** | Full signed-in UI matching approved `design/index.html` & `DESIGN_SYSTEM.md` | Desktop + mobile journey passes on real API + Playwright |
+| **5 Frontend** | Full signed-in UI evolving in `apps/web/` | Desktop + mobile journey passes on real API + Playwright |
 | **6 Evidence** | Search API, page fetch with SSRF protection, citation verifier, conflict map | Every `verified` claim traces to a stored source |
 | **7 Evaluation** | ~30 cases, rubric grader calibrated vs human ratings, analytics, model routing | One-command comparison vs previous version works |
 | **8 Landing** | Public landing page, real sample report, honest limitations, sign-up | Stranger understands Cognify and can sign up |
@@ -60,15 +60,14 @@
 
 ---
 
-## 14. Build Specification & Agent Rules
+## 14. Build Specification & Project Rules
 
-Refer to [AGENTS.md](../AGENTS.md) for the enforced repository rules. Summary:
+Summary of repository conventions:
 - `docs/PLAN.md` (Section 14+) is the source of truth.
 - Work one phase at a time; get approval before advancing.
 - Do not add unapproved dependencies, services, or tables.
 - All LLM output validated with Pydantic; no live LLM calls in unit tests.
 - All schema changes via Supabase CLI SQL migrations only.
-- Preserve `design/index.html` and `docs/DESIGN_SYSTEM.md` as the approved visual foundation.
 
 ---
 
@@ -107,14 +106,10 @@ Refer to [AGENTS.md](../AGENTS.md) for the enforced repository rules. Summary:
 
 ```text
 cognify/
-├── AGENTS.md
 ├── .env.example
 ├── .gitignore
-├── design/                     # Approved static visual prototype (preserved)
-│   └── index.html
 ├── docs/
 │   ├── PLAN.md
-│   ├── DESIGN_SYSTEM.md        # Approved design tokens & visual spec (preserved)
 │   ├── ARCHITECTURE.md
 │   ├── DATABASE_SCHEMA.md
 │   ├── API_CONTRACTS.md

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Approved Cognify Dark Editorial Luxury Tokens (from docs/DESIGN_SYSTEM.md) */
+/* Cognify theme tokens */
 @theme inline {
   --color-canvas: #151515;
   --color-frame: #0d0d0d;
