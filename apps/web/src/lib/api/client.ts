@@ -1,4 +1,8 @@
 import { publicEnv } from "@/lib/env";
+import {
+  createSupabaseBrowserClient,
+  isSupabasePublicEnvConfigured,
+} from "@/lib/supabase/client";
 
 export interface HealthResponse {
   status: "ok";
@@ -26,32 +30,156 @@ export interface ApiErrorShape {
   fields?: Record<string, string> | null;
 }
 
-export async function apiGet<T>(path: string, accessToken?: string): Promise<T> {
-  const headers: HeadersInit = {
-    Accept: "application/json",
-  };
-  if (accessToken) {
-    headers.Authorization = `Bearer ${accessToken}`;
+export class ApiClientError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly requestId: string;
+  readonly fields: Record<string, string> | null;
+
+  constructor(params: {
+    status: number;
+    code: string;
+    message: string;
+    requestId?: string;
+    fields?: Record<string, string> | null;
+  }) {
+    super(params.message);
+    this.name = "ApiClientError";
+    this.status = params.status;
+    this.code = params.code;
+    this.requestId = params.requestId ?? "";
+    this.fields = params.fields ?? null;
+  }
+}
+
+export interface ApiRequestOptions {
+  auth?: boolean;
+  accessToken?: string;
+  idempotencyKey?: string;
+  headers?: HeadersInit;
+  retryOnUnauthorized?: boolean;
+  tokenProvider?: () => Promise<string | null>;
+  tokenRefresher?: () => Promise<string | null>;
+}
+
+async function getBrowserAccessToken(): Promise<string | null> {
+  if (typeof window === "undefined" || !isSupabasePublicEnvConfigured()) return null;
+  try {
+    const supabase = createSupabaseBrowserClient();
+    const { data } = await supabase.auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshBrowserAccessToken(): Promise<string | null> {
+  if (typeof window === "undefined" || !isSupabasePublicEnvConfigured()) return null;
+  try {
+    const supabase = createSupabaseBrowserClient();
+    const { data, error } = await supabase.auth.refreshSession();
+    if (error) return null;
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function parseApiError(response: Response): Promise<ApiClientError> {
+  let code = "request_failed";
+  let message = `Request failed (${response.status})`;
+  let requestId = response.headers.get("x-request-id") ?? "";
+  let fields: Record<string, string> | null = null;
+
+  try {
+    const payload = (await response.json()) as Partial<ApiErrorShape>;
+    if (typeof payload.code === "string" && payload.code) code = payload.code;
+    if (typeof payload.message === "string" && payload.message) message = payload.message;
+    if (typeof payload.request_id === "string" && payload.request_id) {
+      requestId = payload.request_id;
+    }
+    if (payload.fields && typeof payload.fields === "object") {
+      fields = payload.fields;
+    }
+  } catch {
+    return new ApiClientError({ status: response.status, code, message, requestId, fields });
   }
 
-  const response = await fetch(`${publicEnv.apiUrl}${path}`, {
-    method: "GET",
-    headers,
-    cache: "no-store",
-  });
+  return new ApiClientError({ status: response.status, code, message, requestId, fields });
+}
+
+async function executeRequest<T>(
+  method: "GET" | "POST",
+  path: string,
+  body: unknown,
+  options: ApiRequestOptions
+): Promise<T> {
+  const tokenProvider = options.tokenProvider ?? getBrowserAccessToken;
+  const tokenRefresher = options.tokenRefresher ?? refreshBrowserAccessToken;
+  const wantsAuth = Boolean(options.auth || options.accessToken);
+  const canRetry =
+    wantsAuth &&
+    (options.retryOnUnauthorized ?? (method === "GET" || Boolean(options.idempotencyKey)));
+
+  let token: string | null = options.accessToken ?? null;
+  if (!token && options.auth) {
+    token = await tokenProvider();
+  }
+
+  const send = async (bearerToken: string | null): Promise<Response> => {
+    const headers = new Headers(options.headers);
+    headers.set("Accept", "application/json");
+    if (method === "POST") {
+      headers.set("Content-Type", "application/json");
+    }
+    if (options.idempotencyKey) {
+      headers.set("Idempotency-Key", options.idempotencyKey);
+    }
+    if (bearerToken) {
+      headers.set("Authorization", `Bearer ${bearerToken}`);
+    }
+
+    return fetch(`${publicEnv.apiUrl}${path}`, {
+      method,
+      headers,
+      body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
+      cache: "no-store",
+    });
+  };
+
+  let response = await send(token);
+
+  if (response.status === 401 && canRetry) {
+    const refreshedToken = await tokenRefresher();
+    if (refreshedToken) {
+      response = await send(refreshedToken);
+    }
+  }
 
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const err = (await response.json()) as ApiErrorShape;
-      message = err.message || message;
-    } catch {
-      // Keep generic message
-    }
-    throw new Error(message);
+    throw await parseApiError(response);
   }
 
   return (await response.json()) as T;
+}
+
+export async function apiGet<T>(
+  path: string,
+  accessTokenOrOptions?: string | ApiRequestOptions
+): Promise<T> {
+  const options: ApiRequestOptions =
+    typeof accessTokenOrOptions === "string"
+      ? { accessToken: accessTokenOrOptions, auth: true }
+      : (accessTokenOrOptions ?? {});
+  return executeRequest<T>("GET", path, undefined, options);
+}
+
+export async function apiPost<T>(
+  path: string,
+  body: unknown,
+  options: ApiRequestOptions = {}
+): Promise<T> {
+  return executeRequest<T>("POST", path, body, options);
 }
 
 export function fetchApiHealth(): Promise<HealthResponse> {

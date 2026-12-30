@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   Clock,
   Folder,
   LayoutGrid,
+  LogOut,
   Menu,
   Plus,
   Settings,
@@ -15,6 +16,10 @@ import {
 } from "lucide-react";
 import { BrandWordmark } from "@/components/shared/brand-wordmark";
 import { ApiHealthBadge } from "@/components/shared/api-health-badge";
+import {
+  createSupabaseBrowserClient,
+  isSupabasePublicEnvConfigured,
+} from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -70,7 +75,11 @@ function NavList({
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -87,9 +96,74 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [drawerOpen]);
 
+  useEffect(() => {
+    if (!isSupabasePublicEnvConfigured()) return;
+    let active = true;
+    const supabase = createSupabaseBrowserClient();
+    supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (active) setUserEmail(data.user?.email ?? null);
+      })
+      .catch(() => {
+        if (active) setUserEmail(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleSignOut() {
+    if (signingOut || !isSupabasePublicEnvConfigured()) return;
+    setSigningOut(true);
+    setSignOutError(null);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        setSignOutError("Sign-out failed. Please try again.");
+        return;
+      }
+      setUserEmail(null);
+      setDrawerOpen(false);
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      setSignOutError("Sign-out failed. Please try again.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  const accountFooter = (
+    <div className="mt-auto space-y-3 border-t border-white/[0.075] pt-4">
+      {userEmail ? (
+        <div className="truncate px-1 font-mono text-[11px] text-secondary" title={userEmail}>
+          {userEmail}
+        </div>
+      ) : null}
+      {signOutError ? (
+        <div role="alert" className="px-1 text-[11px] text-rose-300">
+          {signOutError}
+        </div>
+      ) : null}
+      {isSupabasePublicEnvConfigured() ? (
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          className="flex w-full items-center gap-2.5 rounded-[4px] border border-transparent px-2.5 py-2 text-[13px] text-muted transition-colors hover:bg-white/[0.05] hover:text-ivory disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35"
+        >
+          <LogOut className="h-4 w-4 shrink-0 opacity-80" strokeWidth={1.5} />
+          <span>{signingOut ? "Signing out..." : "Sign out"}</span>
+        </button>
+      ) : null}
+      <ApiHealthBadge />
+    </div>
+  );
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-canvas text-ivory md:grid md:grid-cols-[240px_minmax(0,1fr)]">
-      {/* Mobile Header */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.075] bg-[#111111]/95 px-4 py-3.5 backdrop-blur-md md:hidden">
         <BrandWordmark className="text-[17px]" />
         <button
@@ -104,7 +178,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </header>
 
-      {/* Mobile Slide-Over Drawer */}
       {drawerOpen ? (
         <div
           className="fixed inset-0 z-50 md:hidden"
@@ -134,25 +207,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <NavList pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
-            <div className="mt-auto border-t border-white/[0.075] pt-4">
-              <ApiHealthBadge />
-            </div>
+            {accountFooter}
           </aside>
         </div>
       ) : null}
 
-      {/* Desktop Sidebar */}
       <aside className="sticky top-0 hidden h-screen flex-col border-r border-white/[0.075] bg-[#111111] px-4 py-6 md:flex">
         <div className="px-2 pb-6">
           <BrandWordmark className="text-[18px]" />
         </div>
         <NavList pathname={pathname} />
-        <div className="mt-auto border-t border-white/[0.075] pt-4">
-          <ApiHealthBadge />
-        </div>
+        {accountFooter}
       </aside>
 
-      {/* Main Content */}
       <main className="min-w-0 bg-canvas px-5 py-8 sm:px-6 md:px-10 md:py-10">
         {children}
       </main>
