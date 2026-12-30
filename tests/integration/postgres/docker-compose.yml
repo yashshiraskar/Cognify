@@ -1,0 +1,18 @@
+services:
+  postgres-test:
+    image: postgres:16
+    container_name: cognify-pg-test
+    restart: "no"
+    environment:
+      POSTGRES_DB: ${COGNIFY_PG_DB:-cognify_test}
+      POSTGRES_USER: ${COGNIFY_PG_ADMIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${COGNIFY_PG_ADMIN_PASSWORD:?Set COGNIFY_PG_ADMIN_PASSWORD to a disposable test password}
+    ports:
+      - "127.0.0.1:54329:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${COGNIFY_PG_ADMIN_USER:-postgres} -d ${COGNIFY_PG_DB:-cognify_test}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

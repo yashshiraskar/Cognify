@@ -24,7 +24,7 @@ security definer
 set search_path = ''
 as $$
   select
-    pg_catalog.coalesce(
+    coalesce(
       (
         select pg_catalog.sum(u.cost_usd)
         from public.usage_records u
@@ -76,7 +76,7 @@ declare
   next_seq integer;
 begin
   if old.status is distinct from 'cancelled' and new.status = 'cancelled' then
-    select pg_catalog.coalesce(pg_catalog.max(e.seq), 0) + 1
+    select coalesce(pg_catalog.max(e.seq), 0) + 1
       into next_seq
     from public.analysis_events e
     where e.analysis_id = new.id;
