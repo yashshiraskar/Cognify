@@ -17,7 +17,7 @@ from conftest import (
 from sqlalchemy import text
 
 from app.agents.runner import GraphRunResult
-from app.api.v1.analyses import get_analysis_session
+from app.api.v1.analyses import get_analysis_session, get_analysis_session_factory
 from app.core.auth import AuthContext, get_current_user
 from app.core.config import Settings, get_settings
 from app.db.repositories.reports import ReportRepository
@@ -147,6 +147,7 @@ def _make_app(app_sf, active_user: dict[str, AuthContext]):
             yield session
 
     app.dependency_overrides[get_analysis_session] = _override_session
+    app.dependency_overrides[get_analysis_session_factory] = lambda: app_sf
     return app
 
 
@@ -465,6 +466,7 @@ def test_http_unauthenticated_and_validation_errors(pg_config: PgTestConfig) -> 
                 assert (await client.get("/v1/analyses")).status_code == 401
                 assert (await client.get(f"/v1/analyses/{aid}")).status_code == 401
                 assert (await client.get(f"/v1/analyses/{aid}/report")).status_code == 401
+                assert (await client.get(f"/v1/analyses/{aid}/events")).status_code == 401
                 assert (await client.post(f"/v1/analyses/{aid}/cancel")).status_code == 401
 
             app_authed = _make_app(app_sf, {"auth": make_auth(USER_A)})
@@ -476,5 +478,78 @@ def test_http_unauthenticated_and_validation_errors(pg_config: PgTestConfig) -> 
                 assert (await client.post("/v1/analyses", json=too_short)).status_code == 422
         finally:
             await app_engine.dispose()
+
+    asyncio.run(_run())
+
+
+def test_http_sse_events_replay_and_cross_user_isolation(pg_config: PgTestConfig) -> None:
+    async def _run() -> None:
+        admin_engine = make_engine(pg_config.admin_url)
+        app_engine = make_engine(pg_config.app_url)
+        worker_engine = make_engine(pg_config.worker_url)
+        app_sf = make_session_factory(app_engine)
+        worker_sf = make_session_factory(worker_engine)
+        auth_a = make_auth(USER_A)
+        auth_b = make_auth(USER_B)
+        active_user = {"auth": auth_a}
+        app = _make_app(app_sf, active_user)
+        try:
+            await reset_database(admin_engine)
+            await seed_user(admin_engine, USER_A, "Synthetic User A")
+            await seed_user(admin_engine, USER_B, "Synthetic User B")
+
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                submit_resp = await client.post("/v1/analyses", json=VALID_BODY)
+                assert submit_resp.status_code == 202
+                analysis_id = UUID(submit_resp.json()["id"])
+
+                async def stub_pipeline(
+                    req, *, provider, settings, budget_manager, run_timeout_seconds
+                ) -> GraphRunResult:
+                    await _settle_stub_usage(budget_manager)
+                    return _make_graph_result()
+
+                worker = AnalysisWorker(
+                    session_factory=worker_sf,
+                    provider=FakeLLMProvider(),
+                    settings=_make_settings(),
+                    heartbeat_interval_seconds=10.0,
+                    pipeline_runner=stub_pipeline,
+                )
+                assert await worker.run_once() is True
+
+                active_user["auth"] = auth_b
+                assert (await client.get(f"/v1/analyses/{analysis_id}/events")).status_code == 404
+
+                active_user["auth"] = auth_a
+                replay_resp = await client.get(
+                    f"/v1/analyses/{analysis_id}/events",
+                    headers={"Last-Event-ID": "1"},
+                )
+                assert replay_resp.status_code == 200
+                assert replay_resp.headers["content-type"].startswith("text/event-stream")
+                assert "id: 1\n" not in replay_resp.text
+                assert "id: 2\nevent: report.ready\n" in replay_resp.text
+                assert "id: 3\nevent: run.status\n" in replay_resp.text
+                assert '"status":"completed"' in replay_resp.text
+
+                past_terminal = await client.get(
+                    f"/v1/analyses/{analysis_id}/events",
+                    headers={"Last-Event-ID": "3"},
+                )
+                assert past_terminal.status_code == 200
+                assert past_terminal.text == ""
+
+                beyond_terminal = await client.get(
+                    f"/v1/analyses/{analysis_id}/events",
+                    headers={"Last-Event-ID": "99"},
+                )
+                assert beyond_terminal.status_code == 200
+                assert beyond_terminal.text == ""
+        finally:
+            await admin_engine.dispose()
+            await app_engine.dispose()
+            await worker_engine.dispose()
 
     asyncio.run(_run())
