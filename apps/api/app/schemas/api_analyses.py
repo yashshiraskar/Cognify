@@ -59,3 +59,13 @@ class AnalysisListResponse(BaseModel):
 class AnalysisCancelResponse(BaseModel):
     id: UUID
     status: AnalysisStatus
+
+
+class AnalysisReportResponse(BaseModel):
+    id: UUID
+    analysis_id: UUID
+    content: dict[str, Any]
+    confidence: Literal["low", "medium", "high"]
+    schema_version: int
+    created_at: datetime
+    updated_at: datetime

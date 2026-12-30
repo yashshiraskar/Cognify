@@ -10,6 +10,7 @@ from app.core.auth import AuthContext, get_current_user
 from app.core.config import Settings, get_settings
 from app.core.errors import ApiError
 from app.db.repositories.analyses import AnalysisRepository
+from app.db.repositories.reports import ReportRepository
 from app.db.rls import scoped_request_session
 from app.db.session import get_request_session_factory
 from app.schemas.analysis import AnalysisRequest
@@ -17,6 +18,7 @@ from app.schemas.api_analyses import (
     AnalysisCancelResponse,
     AnalysisDetailResponse,
     AnalysisListResponse,
+    AnalysisReportResponse,
     AnalysisStatus,
     AnalysisSubmitResponse,
     AnalysisSummaryResponse,
@@ -138,6 +140,30 @@ async def get_analysis(
         error_code=row.error_code,
         created_at=row.created_at,
         updated_at=row.updated_at,
+    )
+
+
+@router.get("/{analysis_id}/report", response_model=AnalysisReportResponse)
+async def get_analysis_report(
+    analysis_id: UUID,
+    auth: AuthContext = Depends(get_current_user),  # noqa: B008
+    session: AsyncSession = Depends(get_analysis_session),  # noqa: B008
+) -> AnalysisReportResponse:
+    report = await ReportRepository(session).get_report_for_user(analysis_id, auth.user_id)
+    if report is None:
+        raise ApiError(
+            status_code=404,
+            code="report_not_found",
+            message="The requested decision report does not exist.",
+        )
+    return AnalysisReportResponse(
+        id=report.id,
+        analysis_id=report.analysis_id,
+        content=dict(report.content),
+        confidence=report.confidence,
+        schema_version=report.schema_version,
+        created_at=report.created_at,
+        updated_at=report.updated_at,
     )
 
 
