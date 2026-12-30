@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Clock, Folder, Plus, RefreshCw } from "lucide-react";
-import { EmptyState } from "@/components/shared/empty-state";
+import Link from "next/link";
+import { ArrowRight, Clock, Folder, Plus, RefreshCw } from "lucide-react";
 import { StateBanner } from "@/components/shared/state-banner";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PipelineAgentsCard } from "@/features/dashboard/pipeline-agents-card";
+import { RecentAnalysesCard } from "@/features/dashboard/recent-analyses-card";
 import {
   fetchAgentCatalog,
   fetchApiHealth,
@@ -21,15 +22,19 @@ const QUICK_ACTIONS = [
     key: "new-decision",
     title: "New Decision",
     description:
-      "Structured question intake, depth selection, and agent scoping will launch once analysis submission is wired.",
+      "Frame a question, configure depth and constraints, and submit an authenticated analysis.",
     icon: Plus,
+    href: "/analyses/new",
+    available: true,
   },
   {
     key: "history",
     title: "Decision History",
     description:
-      "Search, filter, rename, and review completed reports once decision persistence endpoints are available.",
+      "Browse persisted analyses, filter by category or status, and open completed reports.",
     icon: Clock,
+    href: "/history",
+    available: true,
   },
   {
     key: "projects",
@@ -37,6 +42,8 @@ const QUICK_ACTIONS = [
     description:
       "Group related analyses under shared context summaries once project endpoints are connected.",
     icon: Folder,
+    href: null,
+    available: false,
   },
 ] as const;
 
@@ -241,13 +248,15 @@ export function DashboardView() {
           >
             Recent Decision Activity
           </h2>
-          <StatusPill tone="neutral">Integration Pending</StatusPill>
+          <Link
+            href="/history"
+            className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-secondary hover:text-ivory"
+          >
+            View All
+            <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
+          </Link>
         </div>
-        <EmptyState
-          icon={<Clock className="h-4 w-4" strokeWidth={1.5} />}
-          title="Decision History Pending"
-          description="Your decision activity will appear here once decision history is connected."
-        />
+        <RecentAnalysesCard />
       </section>
 
       <section aria-labelledby="quick-actions-heading" className="space-y-4">
@@ -259,25 +268,41 @@ export function DashboardView() {
             Workspace Workflows
           </h2>
           <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
-            Upcoming Modules
+            Core Modules
           </span>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          {QUICK_ACTIONS.map(({ key, title, description, icon: Icon }) => (
-            <Card key={key} className="flex h-full flex-col justify-between p-5">
+          {QUICK_ACTIONS.map(({ key, title, description, icon: Icon, href, available }) => {
+            const inner = (
               <CardHeader>
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-white/[0.1] bg-surface-elevated text-secondary">
                     <Icon className="h-4 w-4" strokeWidth={1.5} />
                   </span>
-                  <StatusPill tone="neutral">Coming Soon</StatusPill>
+                  <StatusPill tone={available ? "source-cited" : "neutral"}>
+                    {available ? "Available" : "Coming Soon"}
+                  </StatusPill>
                 </div>
                 <CardTitle className="mt-4">{title}</CardTitle>
                 <CardDescription>{description}</CardDescription>
               </CardHeader>
-            </Card>
-          ))}
+            );
+
+            return href ? (
+              <Link
+                key={key}
+                href={href}
+                className="block rounded-[8px] border border-white/[0.08] bg-surface p-5 transition-colors hover:border-white/[0.18] hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35"
+              >
+                {inner}
+              </Link>
+            ) : (
+              <Card key={key} className="flex h-full flex-col justify-between p-5">
+                {inner}
+              </Card>
+            );
+          })}
         </div>
       </section>
 
