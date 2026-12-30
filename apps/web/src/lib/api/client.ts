@@ -62,7 +62,7 @@ export interface ApiRequestOptions {
   tokenRefresher?: () => Promise<string | null>;
 }
 
-async function getBrowserAccessToken(): Promise<string | null> {
+export async function getBrowserAccessToken(): Promise<string | null> {
   if (typeof window === "undefined" || !isSupabasePublicEnvConfigured()) return null;
   try {
     const supabase = createSupabaseBrowserClient();
@@ -73,7 +73,7 @@ async function getBrowserAccessToken(): Promise<string | null> {
   }
 }
 
-async function refreshBrowserAccessToken(): Promise<string | null> {
+export async function refreshBrowserAccessToken(): Promise<string | null> {
   if (typeof window === "undefined" || !isSupabasePublicEnvConfigured()) return null;
   try {
     const supabase = createSupabaseBrowserClient();
