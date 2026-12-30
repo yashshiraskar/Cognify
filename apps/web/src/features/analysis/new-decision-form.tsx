@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Lock, Plus, RefreshCw, X } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StateBanner } from "@/components/shared/state-banner";
@@ -17,12 +19,71 @@ import { Input } from "@/components/ui/input";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { fetchAgentCatalog, type AgentCatalogItem } from "@/lib/api/client";
+import {
+  ApiClientError,
+  apiPost,
+  fetchAgentCatalog,
+  type AgentCatalogItem,
+} from "@/lib/api/client";
 import type {
   AnalysisCategory,
   AnalysisDepth,
   AnalysisRequest,
 } from "@/lib/types/decision";
+
+interface AnalysisSubmitResponse {
+  id: string;
+  status: string;
+  created_at: string | null;
+  idempotent_replay: boolean;
+}
+
+function generateIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function toSafeSubmitError(error: unknown): { message: string; requiresAuth: boolean } {
+  if (error instanceof ApiClientError) {
+    if (error.status === 401) {
+      return {
+        message: "Your session has expired. Please sign in again to submit this decision.",
+        requiresAuth: true,
+      };
+    }
+    if (error.status === 422) {
+      const firstFieldMessage = error.fields ? Object.values(error.fields)[0] : null;
+      return {
+        message: firstFieldMessage || error.message || "Please review the decision fields and try again.",
+        requiresAuth: false,
+      };
+    }
+    if (error.status === 429) {
+      return {
+        message:
+          error.message ||
+          "Daily analysis limit or platform spending limit has been reached. Please try again later.",
+        requiresAuth: false,
+      };
+    }
+    if (error.status >= 500) {
+      return {
+        message: "The analysis service encountered an unexpected error. You can safely retry.",
+        requiresAuth: false,
+      };
+    }
+    return {
+      message: error.message || "Unable to submit your decision. Please try again.",
+      requiresAuth: false,
+    };
+  }
+  return {
+    message: "Unable to reach the analysis service. Check your connection and retry.",
+    requiresAuth: false,
+  };
+}
 import { cn } from "@/lib/utils";
 
 const QUESTION_MIN_LENGTH = 20;
@@ -129,6 +190,7 @@ function validateAnalysisRequest(
 }
 
 export function NewDecisionForm() {
+  const router = useRouter();
   const [question, setQuestion] = useState("");
   const [category, setCategory] = useState<AnalysisCategory>("business");
   const [depth, setDepth] = useState<AnalysisDepth>("standard");
@@ -138,6 +200,11 @@ export function NewDecisionForm() {
   const [constraintError, setConstraintError] = useState<string | null>(null);
   const [optionalSelections, setOptionalSelections] = useState<Record<string, boolean>>({});
   const [touched, setTouched] = useState<{ question?: boolean; context?: boolean }>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [requiresAuth, setRequiresAuth] = useState(false);
+  const isSubmittingRef = useRef(false);
+  const pendingSubmissionRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const [agents, setAgents] = useState<AgentCatalogItem[] | null>(null);
   const [agentsLoading, setAgentsLoading] = useState(true);
@@ -177,12 +244,13 @@ export function NewDecisionForm() {
 
   const requestDraft = useMemo<AnalysisRequest>(
     () => ({
-      question,
+      question: question.trim(),
       category,
       depth,
       context,
       constraints,
       clarifications: [],
+      project_context: "",
       enabled_agents: enabledAgentKeys,
     }),
     [question, category, depth, context, constraints, enabledAgentKeys]
@@ -193,6 +261,53 @@ export function NewDecisionForm() {
     [requestDraft, agents, depth]
   );
   const isValid = Object.keys(errors).length === 0;
+  const agentsReady = Boolean(agents && agents.length > 0);
+  const canSubmit = isValid && agentsReady && !agentsLoading && !submitting;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmittingRef.current || submitting) return;
+
+    setTouched({ question: true, context: true });
+    if (!isValid || !agentsReady) {
+      setSubmitError(
+        !agentsReady
+          ? "Wait for the agent catalog to load before submitting."
+          : "Complete all required decision fields before submitting."
+      );
+      setRequiresAuth(false);
+      return;
+    }
+
+    const fingerprint = JSON.stringify(requestDraft);
+    const idempotencyKey =
+      pendingSubmissionRef.current?.fingerprint === fingerprint
+        ? pendingSubmissionRef.current.key
+        : generateIdempotencyKey();
+    pendingSubmissionRef.current = { fingerprint, key: idempotencyKey };
+
+    isSubmittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+    setRequiresAuth(false);
+
+    try {
+      const result = await apiPost<AnalysisSubmitResponse>("/v1/analyses", requestDraft, {
+        auth: true,
+        idempotencyKey,
+        retryOnUnauthorized: true,
+      });
+      pendingSubmissionRef.current = null;
+      router.push(`/analyses/${result.id}`);
+    } catch (error: unknown) {
+      const mapped = toSafeSubmitError(error);
+      setSubmitError(mapped.message);
+      setRequiresAuth(mapped.requiresAuth);
+    } finally {
+      isSubmittingRef.current = false;
+      setSubmitting(false);
+    }
+  }
 
   function handleAddConstraint() {
     const trimmed = constraintDraft.trim();
@@ -243,19 +358,25 @@ export function NewDecisionForm() {
         </p>
       </header>
 
-      <StateBanner
-        state="info"
-        title="Submission Not Connected"
-        description="Analysis submission is not connected yet. Your decision details are not being sent or saved."
-      />
+      {submitError ? (
+        <StateBanner
+          state="failed"
+          title={requiresAuth ? "Authentication Required" : "Submission Failed"}
+          description={submitError}
+          action={
+            requiresAuth ? (
+              <Link
+                href="/login?next=/analyses/new"
+                className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+              >
+                Sign In
+              </Link>
+            ) : undefined
+          }
+        />
+      ) : null}
 
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-        }}
-        className="space-y-6"
-      >
+      <form noValidate onSubmit={(event) => void handleSubmit(event)} className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>Decision Statement</CardTitle>
@@ -568,21 +689,27 @@ export function NewDecisionForm() {
         <div className="flex flex-col gap-3 rounded-[8px] border border-white/[0.08] bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <StatusPill tone={isValid ? "source-cited" : "estimate"}>
-                {isValid ? "Form Ready" : "Incomplete"}
+              <StatusPill tone={isValid && agentsReady ? "source-cited" : "estimate"}>
+                {submitting
+                  ? "Submitting"
+                  : isValid && agentsReady
+                    ? "Ready to Submit"
+                    : "Incomplete"}
               </StatusPill>
               <span className="font-mono text-[11px] text-muted">
-                POST /v1/analyses pending backend wiring
+                POST /v1/analyses
               </span>
             </div>
             <p className="mt-1 text-[12px] text-muted">
-              {isValid
-                ? "Input matches the AnalysisRequest schema. Submission stays disabled until connected."
-                : "Complete the required decision fields to validate your request."}
+              {submitting
+                ? "Submitting your decision with idempotency protection."
+                : isValid && agentsReady
+                  ? "Input matches the AnalysisRequest contract. Retries reuse the same idempotency key."
+                  : "Complete the required decision fields and load the agent catalog to submit."}
             </p>
           </div>
-          <Button type="submit" disabled className="shrink-0">
-            Run Analysis (Not Connected)
+          <Button type="submit" disabled={!canSubmit} className="shrink-0">
+            {submitting ? "Submitting..." : "Run Analysis"}
           </Button>
         </div>
       </form>
