@@ -431,7 +431,7 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
       <div className="mx-auto max-w-3xl space-y-6">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ivory"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#121412]/12 bg-white px-3.5 py-1.5 text-xs font-medium text-[#3a3f38] transition-colors hover:border-[#121412]/25 hover:text-[#121412]"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
           Back to dashboard
@@ -444,7 +444,7 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
             authExpired ? (
               <Link
                 href={`/login?next=${encodeURIComponent(`/analyses/${analysisId}`)}`}
-                className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
               >
                 Sign In
               </Link>
@@ -478,7 +478,7 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ivory"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#121412]/12 bg-white px-3.5 py-1.5 text-xs font-medium text-[#3a3f38] transition-colors hover:border-[#121412]/25 hover:text-[#121412]"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
           Back to dashboard
@@ -509,7 +509,7 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
         </div>
       </div>
 
-      <header className="border-b border-white/[0.075] pb-6">
+      <header className="border-b border-[#121412]/10 pb-6">
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill tone={STATUS_PILL_TONE[detail.status]}>
             {STATUS_LABEL[detail.status]}
@@ -518,16 +518,16 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
           <StatusPill tone="neutral">{detail.depth}</StatusPill>
           {detail.degraded ? <StatusPill tone="estimate">Degraded</StatusPill> : null}
         </div>
-        <h1 className="mt-3 font-serif text-3xl font-normal leading-tight text-ivory sm:text-4xl">
+        <h1 className="mt-3 font-serif text-3xl font-medium leading-tight text-[#121412] sm:text-4xl">
           {detail.question}
         </h1>
-        <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-muted">
+        <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-[#5c6259]">
           <span>ID: {detail.id}</span>
           <span>Attempt: {detail.attempt}</span>
           {streamState === "connected" ? (
-            <span className="text-emerald-ink">Live updates connected</span>
+            <span className="text-[#15251c]">Live updates connected</span>
           ) : streamState === "reconnecting" ? (
-            <span className="text-brass-ink">Reconnecting to live updates...</span>
+            <span className="text-[#9c7615]">Reconnecting to live updates...</span>
           ) : null}
         </div>
       </header>
@@ -560,7 +560,7 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
             authExpired ? (
               <Link
                 href={`/login?next=${encodeURIComponent(`/analyses/${analysisId}`)}`}
-                className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
               >
                 Sign In
               </Link>
@@ -623,22 +623,22 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
                 <CardTitle>Recommendation</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-[15px] leading-relaxed text-ivory">
+                <p className="text-[15px] leading-relaxed text-[#121412]">
                   {reportContent.recommendation}
                 </p>
-                <div className="border-t border-white/[0.075] pt-4">
-                  <div className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
+                <div className="border-t border-[#121412]/10 pt-4">
+                  <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5c6259]">
                     Summary
                   </div>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-secondary">
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#2c302b]">
                     {reportContent.summary}
                   </p>
                 </div>
-                <div className="border-t border-white/[0.075] pt-4">
-                  <div className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
+                <div className="border-t border-[#121412]/10 pt-4">
+                  <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5c6259]">
                     Rationale
                   </div>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-secondary">
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#2c302b]">
                     {reportContent.rationale}
                   </p>
                 </div>
@@ -647,7 +647,7 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
 
             {(reportContent.options ?? []).length > 0 ? (
               <section className="space-y-3">
-                <h2 className="font-serif text-2xl font-normal text-ivory">Options</h2>
+                <h2 className="font-serif text-2xl font-medium text-[#121412]">Options</h2>
                 <div className="grid gap-4 md:grid-cols-2">
                   {reportContent.options.map((option) => (
                     <Card key={option.id}>
@@ -663,7 +663,7 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
 
             {(reportContent.claims ?? []).length > 0 ? (
               <section className="space-y-3">
-                <h2 className="font-serif text-2xl font-normal text-ivory">Key Claims</h2>
+                <h2 className="font-serif text-2xl font-medium text-[#121412]">Key Claims</h2>
                 <div className="space-y-3">
                   {reportContent.claims!.map((claim) => (
                     <ClaimCard
@@ -678,7 +678,7 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
 
             {(reportContent.conflicts ?? []).length > 0 ? (
               <section className="space-y-3">
-                <h2 className="font-serif text-2xl font-normal text-ivory">
+                <h2 className="font-serif text-2xl font-medium text-[#121412]">
                   Conflicts &amp; Rulings
                 </h2>
                 <div className="space-y-3">
@@ -702,10 +702,10 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
                 <CardContent className="space-y-4">
                   {(reportContent.missing_evidence ?? []).length > 0 ? (
                     <div>
-                      <div className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
+                      <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5c6259]">
                         Missing Evidence
                       </div>
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-secondary">
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-[#2c302b]">
                         {reportContent.missing_evidence!.map((item, idx) => (
                           <li key={`${idx}-${item}`}>{item}</li>
                         ))}
@@ -714,10 +714,10 @@ export function AnalysisDetailView({ analysisId }: { analysisId: string }) {
                   ) : null}
                   {(reportContent.limitations ?? []).length > 0 ? (
                     <div>
-                      <div className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
+                      <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5c6259]">
                         Limitations
                       </div>
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-secondary">
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-[#2c302b]">
                         {reportContent.limitations!.map((item, idx) => (
                           <li key={`${idx}-${item}`}>{item}</li>
                         ))}

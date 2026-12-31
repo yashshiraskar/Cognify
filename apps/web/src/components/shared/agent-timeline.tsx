@@ -17,32 +17,32 @@ const STEP_STATUS: Record<AgentStepStatus, StatusConfig> = {
     label: "Pending",
     tone: "neutral",
     icon: Circle,
-    iconClass: "text-muted",
+    iconClass: "text-[#7c8279]",
   },
   running: {
     label: "Running",
     tone: "estimate",
     icon: Loader2,
-    iconClass: "text-brass-ink",
+    iconClass: "text-[#9c7615]",
     spin: true,
   },
   succeeded: {
     label: "Completed",
     tone: "source-cited",
     icon: Check,
-    iconClass: "text-emerald-ink",
+    iconClass: "text-[#15251c]",
   },
   skipped: {
     label: "Skipped",
     tone: "neutral",
     icon: Minus,
-    iconClass: "text-slate-ink",
+    iconClass: "text-[#5c6259]",
   },
   failed: {
     label: "Failed",
     tone: "unresolved",
     icon: X,
-    iconClass: "text-burgundy-ink",
+    iconClass: "text-[#9b2c3b]",
   },
 };
 
@@ -72,10 +72,10 @@ export function AgentTimeline({ steps, className }: AgentTimelineProps) {
             <div className="flex flex-col items-center">
               <span
                 className={cn(
-                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/[0.12] bg-surface-elevated",
-                  step.status === "succeeded" && "border-emerald-ink/40 bg-emerald-deep/70",
-                  step.status === "running" && "border-brass-ink/40 bg-brass-panel/70",
-                  step.status === "failed" && "border-burgundy-ink/40 bg-burgundy-deep/70"
+                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#121412]/12 bg-white",
+                  step.status === "succeeded" && "border-[#15251c]/25 bg-[#e8f0e6]",
+                  step.status === "running" && "border-[#b08922]/35 bg-[#fbf5e3]",
+                  step.status === "failed" && "border-[#b43c4c]/30 bg-[#fdf1f2]"
                 )}
               >
                 <Icon
@@ -90,19 +90,19 @@ export function AgentTimeline({ steps, className }: AgentTimelineProps) {
               {!isLast ? (
                 <span
                   aria-hidden="true"
-                  className="mt-1 w-px flex-1 bg-white/[0.08]"
+                  className="mt-1 w-px flex-1 bg-[#121412]/12"
                 />
               ) : null}
             </div>
 
-            <div className="min-w-0 flex-1 rounded-[6px] border border-white/[0.075] bg-surface px-4 py-3">
+            <div className="min-w-0 flex-1 rounded-2xl border border-[#121412]/10 bg-[#faf9f6] px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[13.5px] font-medium text-ivory">
+                  <span className="text-[13.5px] font-semibold text-[#121412]">
                     {step.label}
                   </span>
                   {step.codeOnly ? (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#5c6259]">
                       Code-Only
                     </span>
                   ) : null}
@@ -114,7 +114,7 @@ export function AgentTimeline({ steps, className }: AgentTimelineProps) {
                 step.latencyMs !== undefined ||
                 step.attempts !== undefined ||
                 step.errorCode !== undefined) ? (
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-muted">
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-[#5c6259]">
                   {step.promptVersion !== undefined ? (
                     <span>prompt: {step.promptVersion}</span>
                   ) : null}
@@ -125,7 +125,7 @@ export function AgentTimeline({ steps, className }: AgentTimelineProps) {
                     <span>attempts: {step.attempts}</span>
                   ) : null}
                   {step.errorCode !== undefined ? (
-                    <span className="text-burgundy-ink">error: {step.errorCode}</span>
+                    <span className="text-[#9b2c3b]">error: {step.errorCode}</span>
                   ) : null}
                 </div>
               ) : null}

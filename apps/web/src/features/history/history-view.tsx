@@ -225,15 +225,16 @@ export function HistoryView() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 overflow-x-hidden">
-      <header className="flex flex-col gap-4 border-b border-white/[0.075] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[#121412]/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">
+          <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#5c6259]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#7ec418]" aria-hidden="true" />
             Decision Archive
           </div>
-          <h1 className="mt-2 font-serif text-4xl font-normal uppercase leading-none tracking-[-0.01em] text-ivory sm:text-5xl">
+          <h1 className="mt-2 font-sans text-3xl font-semibold uppercase leading-[1.04] tracking-[-0.03em] text-[#121412] sm:text-5xl">
             History
           </h1>
-          <p className="mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-muted">
+          <p className="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-[#565c53]">
             Review past analyses, filter by category or status, and open any decision report.
           </p>
         </div>
@@ -247,15 +248,15 @@ export function HistoryView() {
           >
             <RefreshCw
               className={loading ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"}
-              strokeWidth={1.5}
+              strokeWidth={1.75}
             />
             Refresh
           </Button>
           <Link
             href="/analyses/new"
-            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-white/20 bg-ivory px-3 text-[12px] font-medium text-canvas transition-opacity hover:opacity-90"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#15251c] px-4 text-[12px] font-medium text-[#f6f4ee] shadow-[0_6px_18px_rgba(21,37,28,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1f3629]"
           >
-            <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <Plus className="h-3.5 w-3.5 text-[#b8f151]" strokeWidth={2} />
             New Decision
           </Link>
         </div>
@@ -287,7 +288,7 @@ export function HistoryView() {
             error.status === 401 ? (
               <Link
                 href="/login?next=/history"
-                className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
               >
                 Sign In
               </Link>
@@ -345,9 +346,9 @@ export function HistoryView() {
             ) : (
               <Link
                 href="/analyses/new"
-                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#15251c] px-5 text-[12.5px] font-medium text-[#f6f4ee] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1f3629]"
               >
-                <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <Plus className="h-3.5 w-3.5 text-[#b8f151]" strokeWidth={2} />
                 New Decision
               </Link>
             )
@@ -360,11 +361,11 @@ export function HistoryView() {
               <li key={item.id}>
                 <Link
                   href={`/analyses/${item.id}`}
-                  className="block rounded-[8px] border border-white/[0.08] bg-surface p-5 transition-colors hover:border-white/[0.18] hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35"
+                  className="group block rounded-[20px] border border-[#121412]/10 bg-white p-5 shadow-[0_6px_22px_rgba(18,20,18,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#121412]/22 hover:shadow-[0_12px_28px_rgba(18,20,18,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
-                      <h2 className="truncate font-serif text-2xl font-normal leading-tight text-ivory">
+                      <h2 className="truncate font-serif text-2xl font-medium leading-tight text-[#121412]">
                         {item.title}
                       </h2>
                       <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -376,9 +377,12 @@ export function HistoryView() {
                         {item.degraded ? <StatusPill tone="estimate">Degraded</StatusPill> : null}
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-muted">
+                    <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[#5c6259]">
                       <span>{formatCreatedAt(item.created_at)}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-secondary" strokeWidth={1.5} />
+                      <ArrowRight
+                        className="h-3.5 w-3.5 text-[#3a3f38] transition-transform duration-150 group-hover:translate-x-0.5"
+                        strokeWidth={1.75}
+                      />
                     </div>
                   </div>
                 </Link>

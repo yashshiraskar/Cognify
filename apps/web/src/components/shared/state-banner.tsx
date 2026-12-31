@@ -25,6 +25,7 @@ export type BannerState =
 interface StateBannerStyle {
   container: string;
   accent: string;
+  text: string;
   label: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   spin?: boolean;
@@ -32,57 +33,66 @@ interface StateBannerStyle {
 
 const STATE_STYLES: Record<BannerState, StateBannerStyle> = {
   queued: {
-    container: "border-white/12 bg-slate-panel/80",
-    accent: "text-slate-ink",
+    container: "border-[#121412]/12 bg-[#f2f0ea]",
+    accent: "text-[#3a3f38]",
+    text: "text-[#4a4f48]",
     label: "Queued",
     icon: Clock,
   },
   running: {
-    container: "border-emerald-ink/25 bg-emerald-deep/80",
-    accent: "text-emerald-ink",
+    container: "border-[#15251c]/18 bg-[#e8f0e6]",
+    accent: "text-[#15251c]",
+    text: "text-[#29402e]",
     label: "Running",
     icon: Loader2,
     spin: true,
   },
   partial: {
-    container: "border-brass-ink/30 bg-brass-panel/85",
-    accent: "text-brass-ink",
+    container: "border-[#b08922]/30 bg-[#fbf5e3]",
+    accent: "text-[#7a5d14]",
+    text: "text-[#5e470f]",
     label: "Partial Output",
     icon: AlertTriangle,
   },
   unverified: {
-    container: "border-brass-ink/30 bg-brass-panel/85",
-    accent: "text-brass-ink",
+    container: "border-[#b08922]/30 bg-[#fbf5e3]",
+    accent: "text-[#7a5d14]",
+    text: "text-[#5e470f]",
     label: "No Sources Attached",
     icon: ShieldAlert,
   },
   failed: {
-    container: "border-burgundy-ink/30 bg-burgundy-deep/90",
-    accent: "text-burgundy-ink",
+    container: "border-[#b43c4c]/25 bg-[#fdf1f2]",
+    accent: "text-[#9b2c3b]",
+    text: "text-[#7f2330]",
     label: "Failed",
     icon: XCircle,
   },
   cancelled: {
-    container: "border-white/12 bg-slate-panel/80",
-    accent: "text-slate-ink",
+    container: "border-[#121412]/12 bg-[#f2f0ea]",
+    accent: "text-[#3a3f38]",
+    text: "text-[#4a4f48]",
     label: "Cancelled",
     icon: Ban,
   },
   limit_reached: {
-    container: "border-burgundy-ink/30 bg-burgundy-panel/80",
-    accent: "text-burgundy-ink",
+    container: "border-[#b43c4c]/25 bg-[#fdf1f2]",
+    accent: "text-[#9b2c3b]",
+    text: "text-[#7f2330]",
     label: "Limit Reached",
     icon: ShieldAlert,
   },
   offline: {
-    container: "border-brass-ink/30 bg-brass-panel/80",
-    accent: "text-brass-ink",
+    container: "border-[#b08922]/30 bg-[#fbf5e3]",
+    accent: "text-[#7a5d14]",
+    text: "text-[#5e470f]",
     label: "Reconnecting",
     icon: WifiOff,
   },
   info: {
-    container: "border-white/12 bg-surface",
-    accent: "text-secondary",
+    container: "border-[#15251c]/15 bg-[#eef5ea]",
+    accent: "text-[#1d3422]",
+    text: "text-[#2c4530]",
     label: "Notice",
     icon: Info,
   },
@@ -111,7 +121,7 @@ export function StateBanner({
     <div
       role={role}
       className={cn(
-        "flex flex-col gap-3 rounded-[8px] border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 rounded-[18px] border px-5 py-4 sm:flex-row sm:items-center sm:justify-between",
         config.container,
         className
       )}
@@ -123,7 +133,7 @@ export function StateBanner({
             config.accent,
             config.spin && "animate-spin"
           )}
-          strokeWidth={1.5}
+          strokeWidth={1.75}
         />
         <div className="min-w-0">
           <div
@@ -135,7 +145,7 @@ export function StateBanner({
             {title ?? config.label}
           </div>
           {description ? (
-            <p className="mt-1 text-[13px] leading-relaxed text-secondary">
+            <p className={cn("mt-1 text-[13px] leading-relaxed", config.text)}>
               {description}
             </p>
           ) : null}

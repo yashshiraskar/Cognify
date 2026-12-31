@@ -8,18 +8,17 @@ export type PillTone =
   | "unresolved"
   | "neutral"
   | "light"
-  /** @deprecated Prefer "source-cited" for evidence-backed claims. Kept for existing callers. */
   | "verified";
 
 const toneStyles: Record<PillTone, string> = {
-  "source-cited": "bg-emerald-panel/85 text-emerald-ink border-emerald-ink/30",
-  verified: "bg-emerald-panel/85 text-emerald-ink border-emerald-ink/30",
-  estimate: "bg-brass-panel/90 text-brass-ink border-brass-ink/30",
-  assumption: "bg-slate-panel/90 text-slate-ink border-white/12",
-  opinion: "bg-slate-panel/90 text-slate-ink border-white/12",
-  unresolved: "bg-burgundy-panel/90 text-burgundy-ink border-burgundy-ink/30",
-  neutral: "bg-slate-panel/90 text-slate-ink border-white/12",
-  light: "bg-ivory text-[#141414] border-transparent font-semibold",
+  "source-cited": "bg-[#e8f0e6] text-[#15251c] border-[#15251c]/15",
+  verified: "bg-[#e8f0e6] text-[#15251c] border-[#15251c]/15",
+  estimate: "bg-[#fbf5e3] text-[#7a5d14] border-[#b08922]/30",
+  assumption: "bg-[#f2f0ea] text-[#4a4f48] border-[#121412]/12",
+  opinion: "bg-[#f2f0ea] text-[#4a4f48] border-[#121412]/12",
+  unresolved: "bg-[#fdf1f2] text-[#9b2c3b] border-[#b43c4c]/25",
+  neutral: "bg-[#f6f4ee] text-[#4a4f48] border-[#121412]/12",
+  light: "bg-[#15251c] text-[#b8f151] border-transparent font-semibold",
 };
 
 export function StatusPill({
@@ -44,4 +43,3 @@ export function StatusPill({
     </span>
   );
 }
-

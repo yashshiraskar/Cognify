@@ -345,14 +345,15 @@ export function NewDecisionForm() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 overflow-x-hidden">
-      <header className="border-b border-white/[0.075] pb-6">
-        <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">
+      <header className="border-b border-[#121412]/10 pb-6">
+        <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#5c6259]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#7ec418]" aria-hidden="true" />
           Decision Intake
         </div>
-        <h1 className="mt-2 font-serif text-4xl font-normal uppercase leading-none tracking-[-0.01em] text-ivory sm:text-5xl">
+        <h1 className="mt-2 font-sans text-3xl font-semibold uppercase leading-[1.04] tracking-[-0.03em] text-[#121412] sm:text-5xl">
           New Decision
         </h1>
-        <p className="mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-muted">
+        <p className="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-[#565c53]">
           Frame the question, constraints, depth, and participating pipeline agents using the
           canonical analysis contract.
         </p>
@@ -367,7 +368,7 @@ export function NewDecisionForm() {
             requiresAuth ? (
               <Link
                 href="/login?next=/analyses/new"
-                className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
               >
                 Sign In
               </Link>
@@ -398,15 +399,15 @@ export function NewDecisionForm() {
                 placeholder="Example: Should we delay our hardware purchase by one quarter to validate regulatory requirements first?"
                 error={visibleQuestionError}
               />
-              <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-muted">
+              <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-[#5c6259]">
                 <span>Minimum {QUESTION_MIN_LENGTH} characters required</span>
                 <span
                   className={cn(
                     questionLength > 0 && questionLength < QUESTION_MIN_LENGTH
-                      ? "text-brass-ink"
+                      ? "text-[#9c7615]"
                       : questionLength >= QUESTION_MIN_LENGTH
-                        ? "text-emerald-ink"
-                        : "text-muted"
+                        ? "text-[#15251c]"
+                        : "text-[#5c6259]"
                   )}
                 >
                   {questionLength} / {QUESTION_MAX_LENGTH}
@@ -426,7 +427,7 @@ export function NewDecisionForm() {
               />
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-medium tracking-[0.01em] text-secondary">
+                <span className="text-[12.5px] font-medium tracking-[0.01em] text-[#2c302b]">
                   Analysis depth
                 </span>
                 <div
@@ -444,10 +445,10 @@ export function NewDecisionForm() {
                         aria-checked={selected}
                         onClick={() => setDepth(option.value)}
                         className={cn(
-                          "rounded-[4px] border px-3 py-2 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40",
+                          "rounded-xl border px-3 py-2 text-[12.5px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25",
                           selected
-                            ? "border-white/35 bg-surface-elevated text-ivory"
-                            : "border-white/[0.1] bg-frame/40 text-muted hover:border-white/20 hover:text-secondary"
+                            ? "border-[#15251c] bg-[#15251c] text-[#f6f4ee] shadow-[0_4px_14px_rgba(21,37,28,0.16)]"
+                            : "border-[#121412]/12 bg-[#faf9f6] text-[#4a4f48] hover:border-[#121412]/25 hover:text-[#121412]"
                         )}
                       >
                         {option.label}
@@ -455,7 +456,7 @@ export function NewDecisionForm() {
                     );
                   })}
                 </div>
-                <p className="text-[12px] text-muted">
+                <p className="text-[12px] text-[#5c6259]">
                   {DEPTH_OPTIONS.find((option) => option.value === depth)?.description}
                 </p>
               </div>
@@ -483,7 +484,7 @@ export function NewDecisionForm() {
                 placeholder="Share relevant background, timeline pressures, or baseline assumptions."
                 error={visibleContextError}
               />
-              <div className="mt-1.5 flex justify-end font-mono text-[11px] text-muted">
+              <div className="mt-1.5 flex justify-end font-mono text-[11px] text-[#5c6259]">
                 <span>
                   {context.length} / {CONTEXT_MAX_LENGTH}
                 </span>
@@ -529,22 +530,22 @@ export function NewDecisionForm() {
                   {constraints.map((item, index) => (
                     <li
                       key={`${index}-${item}`}
-                      className="flex items-center justify-between gap-3 rounded-[4px] border border-white/[0.08] bg-surface-elevated/60 px-3 py-2 text-[13px] text-ivory"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[#121412]/10 bg-[#faf9f6] px-3.5 py-2.5 text-[13px] text-[#121412]"
                     >
                       <span className="min-w-0 break-words">{item}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveConstraint(index)}
                         aria-label={`Remove constraint ${item}`}
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-muted transition-colors hover:bg-white/[0.08] hover:text-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35"
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[#5c6259] transition-colors hover:bg-[#121412]/[0.06] hover:text-[#121412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25"
                       >
-                        <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-[12px] text-muted">
+                <p className="text-[12px] text-[#5c6259]">
                   No constraints added yet. Add up to {MAX_CONSTRAINTS} non-empty boundaries.
                 </p>
               )}
@@ -555,7 +556,7 @@ export function NewDecisionForm() {
         <Card>
           <CardHeader className="flex-row flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted">
+              <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-[#5c6259]">
                 Live Catalog · GET /v1/agents
               </div>
               <CardTitle className="mt-1">Pipeline Agents</CardTitle>
@@ -586,7 +587,7 @@ export function NewDecisionForm() {
                 {Array.from({ length: 4 }).map((_, index) => (
                   <div
                     key={index}
-                    className="rounded-[6px] border border-white/[0.075] bg-surface-elevated/60 p-4"
+                    className="rounded-[18px] border border-[#121412]/8 bg-[#f6f4ee]/70 p-4"
                   >
                     <Skeleton className="h-4 w-32" />
                     <Skeleton className="mt-2.5 h-3 w-full" />
@@ -626,50 +627,50 @@ export function NewDecisionForm() {
                       <div
                         key={agent.key}
                         className={cn(
-                          "flex h-full flex-col rounded-[6px] border p-4 transition-colors",
+                          "flex h-full flex-col rounded-[18px] border p-4 transition-colors",
                           enabled
-                            ? "border-white/[0.12] bg-surface-elevated/65"
-                            : "border-white/[0.06] bg-frame/35 opacity-75"
+                            ? "border-[#121412]/12 bg-[#f6f4ee]/85"
+                            : "border-[#121412]/8 bg-[#f6f4ee]/45 opacity-70"
                         )}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-serif text-xl font-medium leading-tight text-ivory">
+                              <span className="font-sans text-[15.5px] font-semibold leading-tight text-[#121412]">
                                 {agent.name}
                               </span>
                               {agent.code_only ? (
                                 <StatusPill tone="neutral">Code-Only</StatusPill>
                               ) : null}
                             </div>
-                            <div className="mt-0.5 font-mono text-[10.5px] text-muted">
+                            <div className="mt-0.5 font-mono text-[10.5px] text-[#5c6259]">
                               {agent.key}
                             </div>
                           </div>
 
                           {locked ? (
                             <span
-                              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-ink/30 bg-emerald-panel/75 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-emerald-ink"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#15251c]/15 bg-[#e8f0e6] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-[#15251c]"
                               aria-label={`${agent.name} is required for ${depth} depth`}
                             >
                               <Lock className="h-3 w-3" strokeWidth={1.75} />
                               Required
                             </span>
                           ) : (
-                            <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12px] text-secondary">
+                            <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12px] font-medium text-[#3a3f38]">
                               <input
                                 type="checkbox"
                                 checked={enabled}
                                 onChange={() => handleToggleOptionalAgent(agent)}
                                 aria-label={`Enable ${agent.name}`}
-                                className="h-4 w-4 rounded border-white/25 bg-frame accent-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+                                className="h-4 w-4 rounded border-[#121412]/25 bg-white accent-[#15251c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25"
                               />
                               <span>{enabled ? "On" : "Off"}</span>
                             </label>
                           )}
                         </div>
 
-                        <p className="mt-2.5 text-[12.5px] leading-relaxed text-secondary">
+                        <p className="mt-2.5 text-[12.5px] leading-relaxed text-[#4e544b]">
                           {agent.description}
                         </p>
                       </div>
@@ -677,7 +678,7 @@ export function NewDecisionForm() {
                   })}
                 </div>
                 {errors.enabled_agents ? (
-                  <p role="alert" className="text-[12px] text-burgundy-ink">
+                  <p role="alert" className="text-[12px] text-[#9b2c3b]">
                     {errors.enabled_agents}
                   </p>
                 ) : null}
@@ -686,7 +687,7 @@ export function NewDecisionForm() {
           </CardContent>
         </Card>
 
-        <div className="flex flex-col gap-3 rounded-[8px] border border-white/[0.08] bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-[20px] border border-[#121412]/10 bg-white px-5 py-4 shadow-[0_8px_28px_rgba(18,20,18,0.04)] sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <StatusPill tone={isValid && agentsReady ? "source-cited" : "estimate"}>
@@ -696,11 +697,11 @@ export function NewDecisionForm() {
                     ? "Ready to Submit"
                     : "Incomplete"}
               </StatusPill>
-              <span className="font-mono text-[11px] text-muted">
+              <span className="font-mono text-[11px] text-[#5c6259]">
                 POST /v1/analyses
               </span>
             </div>
-            <p className="mt-1 text-[12px] text-muted">
+            <p className="mt-1 text-[12.5px] text-[#565c53]">
               {submitting
                 ? "Submitting your decision with idempotency protection."
                 : isValid && agentsReady

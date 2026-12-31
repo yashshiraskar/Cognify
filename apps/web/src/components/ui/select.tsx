@@ -30,7 +30,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {label ? (
           <label
             htmlFor={selectId}
-            className="text-[12px] font-medium tracking-[0.01em] text-secondary"
+            className="text-[12.5px] font-medium tracking-[0.01em] text-[#2c302b]"
           >
             {label}
           </label>
@@ -42,10 +42,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={descId}
             className={cn(
-              "h-10 w-full appearance-none rounded-[4px] border bg-surface-elevated pl-3 pr-9 text-[13px] text-ivory transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50",
+              "h-10 w-full appearance-none rounded-xl border bg-[#faf9f6] pl-3.5 pr-9 text-[13.5px] text-[#121412] transition-all duration-200 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-55",
               error
-                ? "border-burgundy-ink/60 focus-visible:border-burgundy-ink focus-visible:ring-burgundy-ink/40"
-                : "border-white/[0.12] hover:border-white/20 focus-visible:border-white/35 focus-visible:ring-white/25",
+                ? "border-[#b43c4c]/55 focus-visible:border-[#b43c4c] focus-visible:ring-[#b43c4c]/25"
+                : "border-[#121412]/14 hover:border-[#121412]/25 focus-visible:border-[#121412]/40 focus-visible:ring-[#b8f151]/70",
               className
             )}
             {...props}
@@ -56,7 +56,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                     key={opt.value}
                     value={opt.value}
                     disabled={opt.disabled}
-                    className="bg-surface text-ivory"
+                    className="bg-white text-[#121412]"
                   >
                     {opt.label}
                   </option>
@@ -64,16 +64,16 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               : children}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-            strokeWidth={1.5}
+            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5c6259]"
+            strokeWidth={1.75}
           />
         </div>
         {error ? (
-          <p id={descId} role="alert" className="text-[12px] text-burgundy-ink">
+          <p id={descId} role="alert" className="text-[12px] text-[#9b2c3b]">
             {error}
           </p>
         ) : helperText ? (
-          <p id={descId} className="text-[12px] text-muted">
+          <p id={descId} className="text-[12px] text-[#5c6259]">
             {helperText}
           </p>
         ) : null}

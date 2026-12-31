@@ -22,7 +22,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label ? (
           <label
             htmlFor={textareaId}
-            className="text-[12px] font-medium tracking-[0.01em] text-secondary"
+            className="text-[12.5px] font-medium tracking-[0.01em] text-[#2c302b]"
           >
             {label}
           </label>
@@ -34,20 +34,20 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={descId}
           className={cn(
-            "w-full resize-y rounded-[4px] border bg-surface-elevated px-3 py-2.5 text-[13px] leading-relaxed text-ivory placeholder:text-muted transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50",
+            "w-full resize-y rounded-xl border bg-[#faf9f6] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#121412] placeholder:text-[#7c8279] transition-all duration-200 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-55",
             error
-              ? "border-burgundy-ink/60 focus-visible:border-burgundy-ink focus-visible:ring-burgundy-ink/40"
-              : "border-white/[0.12] hover:border-white/20 focus-visible:border-white/35 focus-visible:ring-white/25",
+              ? "border-[#b43c4c]/55 focus-visible:border-[#b43c4c] focus-visible:ring-[#b43c4c]/25"
+              : "border-[#121412]/14 hover:border-[#121412]/25 focus-visible:border-[#121412]/40 focus-visible:ring-[#b8f151]/70",
             className
           )}
           {...props}
         />
         {error ? (
-          <p id={descId} role="alert" className="text-[12px] text-burgundy-ink">
+          <p id={descId} role="alert" className="text-[12px] text-[#9b2c3b]">
             {error}
           </p>
         ) : helperText ? (
-          <p id={descId} className="text-[12px] text-muted">
+          <p id={descId} className="text-[12px] text-[#5c6259]">
             {helperText}
           </p>
         ) : null}

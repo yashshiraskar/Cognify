@@ -31,7 +31,7 @@ export function ClaimCard({ claim, onSelectSource, className }: ClaimCardProps) 
     <Card className={cn("p-4", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] font-medium text-secondary">
+          <span className="font-mono text-[11px] font-medium text-[#4a4f48]">
             #{claim.id}
           </span>
           <StatusPill tone={CLAIM_TYPE_TONE[claim.claim_type]}>
@@ -41,16 +41,16 @@ export function ClaimCard({ claim, onSelectSource, className }: ClaimCardProps) 
             <StatusPill tone="light">Key Claim</StatusPill>
           ) : null}
         </div>
-        <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-muted">
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#5c6259]">
           {agentKey}
         </span>
       </div>
 
-      <p className="mt-3 text-[13.5px] leading-relaxed text-ivory">{claim.text}</p>
+      <p className="mt-3 text-[13.5px] leading-relaxed text-[#121412]">{claim.text}</p>
 
       {claim.downgraded_reason ? (
-        <div className="mt-3 rounded-[4px] border border-brass-ink/25 bg-brass-panel/70 px-3 py-2 text-[12px] leading-relaxed text-brass-ink">
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.06em]">
+        <div className="mt-3 rounded-xl border border-[#b08922]/30 bg-[#fbf5e3] px-3 py-2 text-[12px] leading-relaxed text-[#5e470f]">
+          <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#7a5d14]">
             Downgraded:{" "}
           </span>
           {claim.downgraded_reason}
@@ -65,14 +65,14 @@ export function ClaimCard({ claim, onSelectSource, className }: ClaimCardProps) 
                 key={sourceId}
                 type="button"
                 onClick={() => onSelectSource(sourceId)}
-                className="rounded-full border border-emerald-ink/30 bg-emerald-deep/70 px-2.5 py-0.5 font-mono text-[10.5px] text-emerald-ink transition-colors hover:border-emerald-ink/60 hover:bg-emerald-panel focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-ink/60"
+                className="rounded-full border border-[#15251c]/20 bg-[#e8f0e6] px-2.5 py-0.5 font-mono text-[10.5px] text-[#15251c] transition-colors hover:border-[#15251c]/40 hover:bg-[#dce8da] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15251c]/30"
               >
                 [{sourceId}]
               </button>
             ) : (
               <span
                 key={sourceId}
-                className="rounded-full border border-white/[0.12] bg-surface-elevated px-2.5 py-0.5 font-mono text-[10.5px] text-secondary"
+                className="rounded-full border border-[#121412]/12 bg-[#f6f4ee] px-2.5 py-0.5 font-mono text-[10.5px] text-[#4a4f48]"
               >
                 [{sourceId}]
               </span>

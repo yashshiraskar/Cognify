@@ -156,8 +156,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const isLightPage = pathname === "/dashboard";
-
   const accountFooter = (
     <div className="mt-auto space-y-3 border-t border-[#121412]/10 pt-4">
       {userEmail ? (
@@ -189,12 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div
-      className={cn(
-        "min-h-screen overflow-x-hidden md:grid md:grid-cols-[248px_minmax(0,1fr)]",
-        isLightPage ? "bg-[#f6f4ee] text-[#121412]" : "bg-canvas text-ivory"
-      )}
-    >
+    <div className="min-h-screen overflow-x-hidden bg-[#f6f4ee] text-[#121412] md:grid md:grid-cols-[248px_minmax(0,1fr)]">
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#121412]/10 bg-[#efece4]/95 px-4 py-3.5 backdrop-blur-md md:hidden">
         <SidebarBrand />
         <button
@@ -251,12 +244,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {accountFooter}
       </aside>
 
-      <main
-        className={cn(
-          "min-w-0 px-5 py-8 sm:px-6 md:px-10 md:py-10",
-          isLightPage ? "bg-[#f6f4ee] text-[#121412]" : "bg-canvas text-ivory"
-        )}
-      >
+      <main className="min-w-0 bg-[#f6f4ee] px-5 py-8 text-[#121412] sm:px-6 md:px-10 md:py-10">
         {children}
       </main>
     </div>

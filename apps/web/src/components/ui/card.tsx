@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 export type CardTone = "default" | "elevated" | "emerald" | "burgundy" | "brass" | "slate";
 
 const toneStyles: Record<CardTone, string> = {
-  default: "bg-surface border-white/[0.075]",
-  elevated: "bg-surface-elevated border-white/[0.1]",
-  emerald: "bg-emerald-panel border-white/[0.08]",
-  burgundy: "bg-burgundy-panel border-white/[0.08]",
-  brass: "bg-brass-panel border-white/[0.08]",
-  slate: "bg-slate-panel border-white/[0.08]",
+  default: "bg-white border-[#121412]/10",
+  elevated: "bg-[#faf9f6] border-[#121412]/12",
+  emerald: "bg-[#edf4ec] border-[#15251c]/15",
+  burgundy: "bg-[#fdf1f2] border-[#b43c4c]/25",
+  brass: "bg-[#fbf5e3] border-[#b08922]/30",
+  slate: "bg-[#f2f0ea] border-[#121412]/10",
 };
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -20,7 +20,7 @@ export function Card({ className, tone = "default", ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-[12px] border p-6 shadow-[0_6px_24px_rgba(0,0,0,0.18)] transition-colors duration-200",
+        "rounded-[20px] border p-6 text-[#121412] shadow-[0_8px_28px_rgba(18,20,18,0.04)] transition-colors duration-200",
         toneStyles[tone],
         className
       )}
@@ -43,7 +43,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "font-serif text-2xl font-medium tracking-[-0.01em] text-ivory",
+        "font-serif text-2xl font-medium tracking-[-0.01em] text-[#121412]",
         className
       )}
       {...props}
@@ -57,7 +57,7 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-[13px] leading-relaxed text-muted", className)}
+      className={cn("text-[13.5px] leading-relaxed text-[#565c53]", className)}
       {...props}
     />
   );
@@ -77,7 +77,7 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        "mt-5 flex items-center justify-between gap-3 border-t border-white/[0.075] pt-4",
+        "mt-5 flex items-center justify-between gap-3 border-t border-[#121412]/10 pt-4",
         className
       )}
       {...props}

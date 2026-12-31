@@ -514,15 +514,16 @@ export function ProjectsView() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 overflow-x-hidden">
-      <header className="flex flex-col gap-4 border-b border-white/[0.075] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[#121412]/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">
+          <div className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#5c6259]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#7ec418]" aria-hidden="true" />
             Context Organization
           </div>
-          <h1 className="mt-2 font-serif text-4xl font-normal uppercase leading-none tracking-[-0.01em] text-ivory sm:text-5xl">
+          <h1 className="mt-2 font-sans text-3xl font-semibold uppercase leading-[1.04] tracking-[-0.03em] text-[#121412] sm:text-5xl">
             Projects
           </h1>
-          <p className="mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-muted">
+          <p className="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-[#565c53]">
             Create and manage projects with short, user-approved context summaries.
           </p>
         </div>
@@ -562,7 +563,7 @@ export function ProjectsView() {
               type="button"
               onClick={() => setNotice(null)}
               aria-label="Dismiss message"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/15 text-secondary transition-colors hover:bg-white/[0.06] hover:text-ivory"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#121412]/12 bg-white text-[#4a4f48] transition-colors hover:bg-[#f2f0ea] hover:text-[#121412]"
             >
               <X className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
@@ -572,12 +573,12 @@ export function ProjectsView() {
 
       {showCreate ? (
         <Card className="p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3 border-b border-white/[0.075] pb-4">
+          <div className="flex items-start justify-between gap-3 border-b border-[#121412]/10 pb-4">
             <div>
-              <h2 className="font-serif text-2xl font-normal uppercase tracking-[0.01em] text-ivory">
+              <h2 className="font-serif text-2xl font-medium uppercase tracking-[0.01em] text-[#121412]">
                 Create Project
               </h2>
-              <p className="mt-1 text-[13px] text-muted">
+              <p className="mt-1 text-[13.5px] text-[#565c53]">
                 Provide a project name and an optional context summary.
               </p>
             </div>
@@ -586,9 +587,9 @@ export function ProjectsView() {
               onClick={closeCreateForm}
               disabled={creating}
               aria-label="Close create project form"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/[0.12] text-secondary transition-colors hover:bg-white/[0.06] hover:text-ivory disabled:opacity-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#121412]/12 bg-white text-[#4a4f48] transition-colors hover:bg-[#f2f0ea] hover:text-[#121412] disabled:opacity-50"
             >
-              <X className="h-4 w-4" strokeWidth={1.5} />
+              <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </div>
 
@@ -606,7 +607,7 @@ export function ProjectsView() {
                   createError.status === 401 ? (
                     <Link
                       href="/login?next=/projects"
-                      className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                      className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
                     >
                       Sign In
                     </Link>
@@ -681,7 +682,7 @@ export function ProjectsView() {
             listError.status === 401 ? (
               <Link
                 href="/login?next=/projects"
-                className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
               >
                 Sign In
               </Link>
@@ -742,19 +743,19 @@ export function ProjectsView() {
                       type="button"
                       onClick={() => void selectProject(project.id)}
                       aria-pressed={isSelected}
-                      className={`w-full rounded-[8px] border p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35 ${
+                      className={`w-full rounded-[20px] border p-5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25 ${
                         isSelected
-                          ? "border-white/25 bg-surface-elevated"
-                          : "border-white/[0.08] bg-surface hover:border-white/[0.18] hover:bg-surface-elevated"
+                          ? "border-[#15251c]/35 bg-[#edf4ec] shadow-[0_10px_28px_rgba(21,37,28,0.08)]"
+                          : "border-[#121412]/10 bg-white shadow-[0_6px_22px_rgba(18,20,18,0.03)] hover:-translate-y-0.5 hover:border-[#121412]/22 hover:shadow-[0_12px_28px_rgba(18,20,18,0.06)]"
                       }`}
                     >
-                      <h2 className="truncate font-serif text-2xl font-normal leading-tight text-ivory">
+                      <h2 className="truncate font-serif text-2xl font-medium leading-tight text-[#121412]">
                         {project.name}
                       </h2>
-                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted">
+                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#565c53]">
                         {project.context_summary || "No context summary added yet."}
                       </p>
-                      <div className="mt-3 font-mono text-[11px] text-secondary">
+                      <div className="mt-3 font-mono text-[11px] text-[#5c6259]">
                         Updated {formatTimestamp(project.updated_at)}
                       </div>
                     </button>
@@ -782,8 +783,8 @@ export function ProjectsView() {
             <Card className="p-5 sm:p-6">
               {!selectedId ? (
                 <div className="py-10 text-center">
-                  <Folder className="mx-auto h-5 w-5 text-muted" strokeWidth={1.5} />
-                  <p className="mt-3 text-[13.5px] text-muted">
+                  <Folder className="mx-auto h-5 w-5 text-[#5c6259]" strokeWidth={1.75} />
+                  <p className="mt-3 text-[13.5px] text-[#565c53]">
                     Select a project to view details, edit its context summary, or delete it.
                   </p>
                 </div>
@@ -811,7 +812,7 @@ export function ProjectsView() {
                     detailError.status === 401 ? (
                       <Link
                         href="/login?next=/projects"
-                        className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                        className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
                       >
                         Sign In
                       </Link>
@@ -842,8 +843,8 @@ export function ProjectsView() {
               ) : selectedProject ? (
                 editing ? (
                   <form onSubmit={handleSaveEdit} className="space-y-4" noValidate>
-                    <div className="flex items-start justify-between gap-3 border-b border-white/[0.075] pb-4">
-                      <h2 className="font-serif text-2xl font-normal uppercase tracking-[0.01em] text-ivory">
+                    <div className="flex items-start justify-between gap-3 border-b border-[#121412]/10 pb-4">
+                      <h2 className="font-serif text-2xl font-medium uppercase tracking-[0.01em] text-[#121412]">
                         Edit Project
                       </h2>
                       <button
@@ -851,9 +852,9 @@ export function ProjectsView() {
                         onClick={cancelEditing}
                         disabled={saving}
                         aria-label="Cancel editing"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/[0.12] text-secondary transition-colors hover:bg-white/[0.06] hover:text-ivory disabled:opacity-50"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#121412]/12 bg-white text-[#4a4f48] transition-colors hover:bg-[#f2f0ea] hover:text-[#121412] disabled:opacity-50"
                       >
-                        <X className="h-4 w-4" strokeWidth={1.5} />
+                        <X className="h-4 w-4" strokeWidth={1.75} />
                       </button>
                     </div>
 
@@ -872,7 +873,7 @@ export function ProjectsView() {
                           editError.status === 401 ? (
                             <Link
                               href="/login?next=/projects"
-                              className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                              className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
                             >
                               Sign In
                             </Link>
@@ -935,8 +936,8 @@ export function ProjectsView() {
                   </form>
                 ) : (
                   <div className="space-y-5">
-                    <div className="flex flex-col gap-3 border-b border-white/[0.075] pb-4 sm:flex-row sm:items-start sm:justify-between">
-                      <h2 className="min-w-0 break-words font-serif text-3xl font-normal leading-tight text-ivory">
+                    <div className="flex flex-col gap-3 border-b border-[#121412]/10 pb-4 sm:flex-row sm:items-start sm:justify-between">
+                      <h2 className="min-w-0 break-words font-serif text-3xl font-medium leading-tight text-[#121412]">
                         {selectedProject.name}
                       </h2>
                       <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -947,7 +948,7 @@ export function ProjectsView() {
                           onClick={startEditing}
                           disabled={deleting}
                         >
-                          <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
                           Edit
                         </Button>
                         <button
@@ -960,37 +961,37 @@ export function ProjectsView() {
                             setNotice(null);
                           }}
                           disabled={deleting}
-                          className="inline-flex items-center justify-center gap-2 rounded-[4px] border border-burgundy-ink/25 bg-burgundy-panel px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-[#f3c4cd] whitespace-nowrap transition-colors hover:bg-[#5a2732] disabled:cursor-not-allowed disabled:opacity-45"
+                          className="inline-flex items-center justify-center gap-2 rounded-full border border-[#b43c4c]/30 bg-[#fdf1f2] px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-[#9b2c3b] whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 hover:border-[#b43c4c]/45 hover:bg-[#f9e1e4] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b43c4c]/35 disabled:cursor-not-allowed disabled:opacity-45"
                         >
-                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                           Delete
                         </button>
                       </div>
                     </div>
 
                     <div>
-                      <div className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
+                      <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5c6259]">
                         Context Summary
                       </div>
-                      <p className="mt-2 whitespace-pre-wrap break-words text-[13.5px] leading-relaxed text-secondary">
+                      <p className="mt-2 whitespace-pre-wrap break-words text-[13.5px] leading-relaxed text-[#2c302b]">
                         {selectedProject.context_summary || "No context summary provided."}
                       </p>
                     </div>
 
-                    <dl className="grid gap-3 border-t border-white/[0.075] pt-4 text-[12px] sm:grid-cols-2">
+                    <dl className="grid gap-3 border-t border-[#121412]/10 pt-4 text-[12px] sm:grid-cols-2">
                       <div>
-                        <dt className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
+                        <dt className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#5c6259]">
                           Created
                         </dt>
-                        <dd className="mt-1 text-secondary">
+                        <dd className="mt-1 text-[#2c302b]">
                           {formatTimestamp(selectedProject.created_at)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
+                        <dt className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#5c6259]">
                           Last Updated
                         </dt>
-                        <dd className="mt-1 text-secondary">
+                        <dd className="mt-1 text-[#2c302b]">
                           {formatTimestamp(selectedProject.updated_at)}
                         </dd>
                       </div>
@@ -1021,21 +1022,21 @@ export function ProjectsView() {
                 setDeleteError(null);
               }
             }}
-            className="absolute inset-0 bg-black/70 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#121412]/45 backdrop-blur-[2px]"
           />
-          <Card className="relative z-10 w-full max-w-md space-y-4 border-white/15 bg-[#151515] p-6 shadow-2xl">
+          <Card className="relative z-10 w-full max-w-md space-y-4 rounded-[24px] border-[#121412]/12 bg-white p-6 shadow-2xl">
             <h2
               id="delete-project-title"
-              className="font-serif text-2xl font-normal uppercase tracking-[0.01em] text-ivory"
+              className="font-serif text-2xl font-medium uppercase tracking-[0.01em] text-[#121412]"
             >
               Delete Project
             </h2>
             <p
               id="delete-project-description"
-              className="text-[13.5px] leading-relaxed text-secondary"
+              className="text-[13.5px] leading-relaxed text-[#4e544b]"
             >
               Are you sure you want to delete{" "}
-              <span className="font-medium text-ivory">{selectedProject.name}</span>?
+              <span className="font-semibold text-[#121412]">{selectedProject.name}</span>?
               Deleting a project detaches any linked analyses, but does not delete the
               analyses themselves.
             </p>
@@ -1052,7 +1053,7 @@ export function ProjectsView() {
                   deleteError.status === 401 ? (
                     <Link
                       href="/login?next=/projects"
-                      className="inline-flex h-8 items-center rounded-[4px] border border-white/20 bg-surface px-3 text-[12px] font-medium text-ivory hover:bg-surface-hover"
+                      className="inline-flex h-8 items-center rounded-full border border-[#b43c4c]/30 bg-white px-4 text-[12px] font-medium text-[#7f2330] transition-colors hover:bg-[#fff6f7]"
                     >
                       Sign In
                     </Link>
@@ -1070,7 +1071,7 @@ export function ProjectsView() {
                   setDeleteError(null);
                 }}
                 disabled={deleting}
-                className="inline-flex items-center justify-center gap-2 rounded-[4px] px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-secondary whitespace-nowrap transition-colors hover:bg-white/5 hover:text-ivory disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-[0.01em] text-[#4a4f48] whitespace-nowrap transition-colors hover:bg-[#121412]/[0.05] hover:text-[#121412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Cancel
               </button>
