@@ -14,7 +14,6 @@ import {
   Settings,
   X,
 } from "lucide-react";
-import { BrandWordmark } from "@/components/shared/brand-wordmark";
 import { ApiHealthBadge } from "@/components/shared/api-health-badge";
 import {
   createSupabaseBrowserClient,
@@ -30,6 +29,20 @@ const NAV_ITEMS = [
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
+
+function SidebarBrand() {
+  return (
+    <Link
+      href="/"
+      className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full text-[15px] font-semibold uppercase tracking-[0.14em] text-[#121412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/30"
+    >
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#15251c]">
+        <span className="h-2.5 w-2.5 rotate-45 bg-[#b8f151]" />
+      </span>
+      Cognify
+    </Link>
+  );
+}
 
 function isRouteActive(pathname: string, href: string): boolean {
   if (href === "/dashboard") return pathname === "/dashboard";
@@ -55,17 +68,25 @@ function NavList({
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2.5 rounded-[4px] border px-2.5 py-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35",
+              "group flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25",
               active
-                ? "border-white/[0.1] bg-surface-elevated text-ivory"
-                : "border-transparent text-muted hover:bg-white/[0.05] hover:text-ivory"
+                ? "bg-[#15251c] text-[#f6f4ee] shadow-[0_6px_18px_rgba(21,37,28,0.16)]"
+                : "text-[#4a4f48] hover:bg-[#121412]/[0.05] hover:text-[#121412]"
             )}
           >
-            <Icon
-              className={cn("h-4 w-4 shrink-0", active ? "text-ivory" : "opacity-80")}
-              strokeWidth={1.5}
-            />
-            <span>{label}</span>
+            <span className="flex items-center gap-2.5">
+              <Icon
+                className={cn(
+                  "h-4 w-4 shrink-0 transition-colors",
+                  active ? "text-[#b8f151]" : "text-[#636960] group-hover:text-[#121412]"
+                )}
+                strokeWidth={1.75}
+              />
+              <span>{label}</span>
+            </span>
+            {active ? (
+              <span className="h-1.5 w-1.5 rounded-full bg-[#b8f151]" aria-hidden="true" />
+            ) : null}
           </Link>
         );
       })}
@@ -135,15 +156,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }
 
+  const isLightPage = pathname === "/dashboard";
+
   const accountFooter = (
-    <div className="mt-auto space-y-3 border-t border-white/[0.075] pt-4">
+    <div className="mt-auto space-y-3 border-t border-[#121412]/10 pt-4">
       {userEmail ? (
-        <div className="truncate px-1 font-mono text-[11px] text-secondary" title={userEmail}>
+        <div
+          className="truncate px-1 font-mono text-[11px] text-[#4a4f48]"
+          title={userEmail}
+        >
           {userEmail}
         </div>
       ) : null}
       {signOutError ? (
-        <div role="alert" className="px-1 text-[11px] text-rose-300">
+        <div role="alert" className="px-1 text-[11px] text-[#9b2c3b]">
           {signOutError}
         </div>
       ) : null}
@@ -152,29 +178,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
-          className="flex w-full items-center gap-2.5 rounded-[4px] border border-transparent px-2.5 py-2 text-[13px] text-muted transition-colors hover:bg-white/[0.05] hover:text-ivory disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35"
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#4a4f48] transition-colors hover:bg-[#121412]/[0.05] hover:text-[#121412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25 disabled:opacity-50"
         >
-          <LogOut className="h-4 w-4 shrink-0 opacity-80" strokeWidth={1.5} />
+          <LogOut className="h-4 w-4 shrink-0 text-[#636960]" strokeWidth={1.75} />
           <span>{signingOut ? "Signing out..." : "Sign out"}</span>
         </button>
       ) : null}
-      <ApiHealthBadge />
+      <ApiHealthBadge variant="light" />
     </div>
   );
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-canvas text-ivory md:grid md:grid-cols-[240px_minmax(0,1fr)]">
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.075] bg-[#111111]/95 px-4 py-3.5 backdrop-blur-md md:hidden">
-        <BrandWordmark className="text-[17px]" />
+    <div
+      className={cn(
+        "min-h-screen overflow-x-hidden md:grid md:grid-cols-[248px_minmax(0,1fr)]",
+        isLightPage ? "bg-[#f6f4ee] text-[#121412]" : "bg-canvas text-ivory"
+      )}
+    >
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#121412]/10 bg-[#efece4]/95 px-4 py-3.5 backdrop-blur-md md:hidden">
+        <SidebarBrand />
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
           aria-label="Open navigation menu"
           aria-expanded={drawerOpen}
           aria-controls="mobile-nav-drawer"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-white/[0.12] bg-surface text-ivory transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#121412]/12 bg-white text-[#121412] transition-colors hover:bg-[#f6f4ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25"
         >
-          <Menu className="h-4 w-4" strokeWidth={1.5} />
+          <Menu className="h-4 w-4" strokeWidth={1.75} />
         </button>
       </header>
 
@@ -189,21 +220,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setDrawerOpen(false)}
-            className="absolute inset-0 bg-black/65 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#121412]/40 backdrop-blur-[2px]"
           />
           <aside
             id="mobile-nav-drawer"
-            className="relative flex h-full w-[264px] max-w-[85vw] flex-col border-r border-white/[0.08] bg-[#111111] px-4 py-5 shadow-2xl"
+            className="relative flex h-full w-[272px] max-w-[85vw] flex-col border-r border-[#121412]/10 bg-[#efece4] px-4 py-5 shadow-2xl"
           >
             <div className="flex items-center justify-between px-1 pb-6">
-              <BrandWordmark className="text-[17px]" />
+              <SidebarBrand />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close navigation menu"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/[0.12] text-secondary transition-colors hover:bg-white/[0.06] hover:text-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#121412]/12 bg-white text-[#121412] transition-colors hover:bg-[#f6f4ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25"
               >
-                <X className="h-4 w-4" strokeWidth={1.5} />
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
             <NavList pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
@@ -212,15 +243,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
 
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-white/[0.075] bg-[#111111] px-4 py-6 md:flex">
-        <div className="px-2 pb-6">
-          <BrandWordmark className="text-[18px]" />
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-[#121412]/10 bg-[#efece4] px-4 py-6 md:flex">
+        <div className="px-2 pb-7">
+          <SidebarBrand />
         </div>
         <NavList pathname={pathname} />
         {accountFooter}
       </aside>
 
-      <main className="min-w-0 bg-canvas px-5 py-8 sm:px-6 md:px-10 md:py-10">
+      <main
+        className={cn(
+          "min-w-0 px-5 py-8 sm:px-6 md:px-10 md:py-10",
+          isLightPage ? "bg-[#f6f4ee] text-[#121412]" : "bg-canvas text-ivory"
+        )}
+      >
         {children}
       </main>
     </div>
