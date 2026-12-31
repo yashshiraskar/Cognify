@@ -19,7 +19,11 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Card({ className, tone = "default", ...props }: CardProps) {
   return (
     <div
-      className={cn("rounded-[8px] border p-6", toneStyles[tone], className)}
+      className={cn(
+        "rounded-[12px] border p-6 shadow-[0_6px_24px_rgba(0,0,0,0.18)] transition-colors duration-200",
+        toneStyles[tone],
+        className
+      )}
       {...props}
     />
   );
