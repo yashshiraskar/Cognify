@@ -109,7 +109,7 @@ async function parseApiError(response: Response): Promise<ApiClientError> {
 }
 
 async function executeRequest<T>(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   body: unknown,
   options: ApiRequestOptions
@@ -119,7 +119,12 @@ async function executeRequest<T>(
   const wantsAuth = Boolean(options.auth || options.accessToken);
   const canRetry =
     wantsAuth &&
-    (options.retryOnUnauthorized ?? (method === "GET" || Boolean(options.idempotencyKey)));
+    (options.retryOnUnauthorized ??
+      (method === "GET" ||
+        method === "PATCH" ||
+        method === "DELETE" ||
+        Boolean(options.idempotencyKey)));
+  const hasJsonBody = method === "POST" || method === "PATCH";
 
   let token: string | null = options.accessToken ?? null;
   if (!token && options.auth) {
@@ -129,7 +134,7 @@ async function executeRequest<T>(
   const send = async (bearerToken: string | null): Promise<Response> => {
     const headers = new Headers(options.headers);
     headers.set("Accept", "application/json");
-    if (method === "POST") {
+    if (hasJsonBody) {
       headers.set("Content-Type", "application/json");
     }
     if (options.idempotencyKey) {
@@ -142,7 +147,7 @@ async function executeRequest<T>(
     return fetch(`${publicEnv.apiUrl}${path}`, {
       method,
       headers,
-      body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
+      body: hasJsonBody ? JSON.stringify(body ?? {}) : undefined,
       cache: "no-store",
     });
   };
@@ -158,6 +163,10 @@ async function executeRequest<T>(
 
   if (!response.ok) {
     throw await parseApiError(response);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
   }
 
   return (await response.json()) as T;
@@ -180,6 +189,21 @@ export async function apiPost<T>(
   options: ApiRequestOptions = {}
 ): Promise<T> {
   return executeRequest<T>("POST", path, body, options);
+}
+
+export async function apiPatch<T>(
+  path: string,
+  body: unknown,
+  options: ApiRequestOptions = {}
+): Promise<T> {
+  return executeRequest<T>("PATCH", path, body, options);
+}
+
+export async function apiDelete(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<void> {
+  await executeRequest<void>("DELETE", path, undefined, options);
 }
 
 export function fetchApiHealth(): Promise<HealthResponse> {

@@ -40,10 +40,10 @@ const QUICK_ACTIONS = [
     key: "projects",
     title: "Projects",
     description:
-      "Group related analyses under shared context summaries once project endpoints are connected.",
+      "Create, inspect, edit, and delete projects with short, user-approved context summaries.",
     icon: Folder,
-    href: null,
-    available: false,
+    href: "/projects",
+    available: true,
   },
 ] as const;
 
