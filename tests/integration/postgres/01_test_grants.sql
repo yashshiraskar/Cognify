@@ -19,6 +19,7 @@ grant select, insert, update, delete on public.projects to authenticated;
 grant select, insert, update, delete on public.analyses to authenticated;
 
 grant select on public.user_settings to authenticated;
+grant update (default_depth, default_agents, updated_at) on public.user_settings to authenticated;
 grant select on public.agent_executions to authenticated;
 grant select on public.analysis_events to authenticated;
 grant select on public.decision_reports to authenticated;
