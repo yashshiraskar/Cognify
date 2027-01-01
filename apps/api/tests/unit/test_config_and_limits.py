@@ -7,7 +7,10 @@ from app.db.session import validate_database_role_separation
 
 
 def test_settings_defaults_and_cors_parsing() -> None:
-    settings = Settings(allowed_origins="http://localhost:3000, https://cognify.example")
+    settings = Settings(
+        _env_file=None,
+        allowed_origins="http://localhost:3000, https://cognify.example",
+    )
     assert settings.environment == "local"
     assert settings.cors_origins == ["http://localhost:3000", "https://cognify.example"]
     assert settings.run_cost_cap_usd == 0.50
