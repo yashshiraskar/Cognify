@@ -1,8 +1,3 @@
--- =============================================================================
--- Cognify Migration: Narrowly Scoped Enqueue & Cancellation RLS Policies
--- REVIEW REQUIRED BEFORE APPLYING TO ANY LIVE SUPABASE/POSTGRESQL DATABASE.
--- Does not modify 20261228000001_initial_schema.sql.
--- =============================================================================
 
 create policy analyses_owner_insert_queued on public.analyses
   for insert

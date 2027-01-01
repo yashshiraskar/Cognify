@@ -1,10 +1,3 @@
--- =============================================================================
--- Cognify Initial Schema Migration (Phase 1 Blueprint — Apply in Phase 3)
--- Source of truth: docs/DATABASE_SCHEMA.md
--- Every table enables Row Level Security (RLS).
--- LangGraph checkpoints live in private schema `langgraph_private` (not exposed).
--- =============================================================================
-
 create extension if not exists pgcrypto;
 
 create schema if not exists langgraph_private;
@@ -144,10 +137,7 @@ create table if not exists public.usage_records (
 );
 create index if not exists idx_usage_records_user_created on public.usage_records (user_id, created_at desc);
 
--- =============================================================================
 -- Enable Row Level Security (RLS) on every public table
--- Detailed write restrictions and two-user isolation tests complete in Phase 3.
--- =============================================================================
 alter table public.profiles enable row level security;
 alter table public.user_settings enable row level security;
 alter table public.projects enable row level security;

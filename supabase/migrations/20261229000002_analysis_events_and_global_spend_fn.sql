@@ -1,18 +1,3 @@
--- =============================================================================
--- Cognify Migration: Atomic Analysis Events Triggers & Global Spend Aggregate
--- REVIEW REQUIRED BEFORE APPLYING TO ANY LIVE SUPABASE/POSTGRESQL DATABASE.
--- Does not modify 20261228000001_initial_schema.sql.
---
--- Security design:
--- - `get_global_daily_spend_state()` is SECURITY DEFINER with fixed empty
---   `search_path = ''` and returns ONLY two aggregate numbers (no user IDs,
---   emails, prompts, or individual row data).
--- - Assumes migration owner (e.g. Supabase `postgres`) has BYPASSRLS so
---   aggregates span all users without granting `authenticated` cross-user SELECT.
--- - Event triggers run as SECURITY DEFINER with fixed empty `search_path = ''`
---   so `authenticated` never receives INSERT privileges on `analysis_events`.
--- =============================================================================
-
 create or replace function public.get_global_daily_spend_state()
 returns table (
   recorded_spend_usd numeric,

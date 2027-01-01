@@ -1,16 +1,3 @@
--- =============================================================================
--- Cognify Migration: Auto-Provision Profiles & User Settings on Auth Signup
--- REVIEW REQUIRED BEFORE APPLYING TO ANY LIVE SUPABASE/POSTGRESQL DATABASE.
--- Does not modify existing migrations.
---
--- Security design:
--- - Runs as SECURITY DEFINER with fixed empty `search_path = ''`.
--- - Uses fully schema-qualified table and catalog references.
--- - Derives display_name safely within the 1..80 character constraint.
--- - Duplicate-safe via ON CONFLICT DO NOTHING.
--- - Runs inside the auth.users INSERT transaction, so any failure rolls back
---   the signup atomically rather than leaving an orphan auth.users row.
--- =============================================================================
 
 create or replace function public.handle_new_auth_user()
 returns trigger
