@@ -206,11 +206,60 @@ export async function apiDelete(
   await executeRequest<void>("DELETE", path, undefined, options);
 }
 
-export function fetchApiHealth(): Promise<HealthResponse> {
-  return apiGet<HealthResponse>("/health");
+const HEALTH_CACHE_TTL_MS = 15_000;
+const AGENT_CATALOG_CACHE_TTL_MS = 60_000;
+
+interface PublicCacheEntry<T> {
+  data: T;
+  expiresAt: number;
 }
 
-export function fetchAgentCatalog(): Promise<AgentCatalogItem[]> {
-  return apiGet<AgentCatalogItem[]>("/v1/agents");
+let healthCache: PublicCacheEntry<HealthResponse> | null = null;
+let healthInFlight: Promise<HealthResponse> | null = null;
+let catalogCache: PublicCacheEntry<AgentCatalogItem[]> | null = null;
+let catalogInFlight: Promise<AgentCatalogItem[]> | null = null;
+
+export function fetchApiHealth(options?: { bypassCache?: boolean }): Promise<HealthResponse> {
+  const bypass = Boolean(options?.bypassCache);
+  if (!bypass && healthCache && healthCache.expiresAt > Date.now()) {
+    return Promise.resolve(healthCache.data);
+  }
+  if (!bypass && healthInFlight) {
+    return healthInFlight;
+  }
+  const request = apiGet<HealthResponse>("/health")
+    .then((data) => {
+      healthCache = { data, expiresAt: Date.now() + HEALTH_CACHE_TTL_MS };
+      return data;
+    })
+    .finally(() => {
+      if (healthInFlight === request) {
+        healthInFlight = null;
+      }
+    });
+  healthInFlight = request;
+  return request;
+}
+
+export function fetchAgentCatalog(options?: { bypassCache?: boolean }): Promise<AgentCatalogItem[]> {
+  const bypass = Boolean(options?.bypassCache);
+  if (!bypass && catalogCache && catalogCache.expiresAt > Date.now()) {
+    return Promise.resolve(catalogCache.data);
+  }
+  if (!bypass && catalogInFlight) {
+    return catalogInFlight;
+  }
+  const request = apiGet<AgentCatalogItem[]>("/v1/agents")
+    .then((data) => {
+      catalogCache = { data, expiresAt: Date.now() + AGENT_CATALOG_CACHE_TTL_MS };
+      return data;
+    })
+    .finally(() => {
+      if (catalogInFlight === request) {
+        catalogInFlight = null;
+      }
+    });
+  catalogInFlight = request;
+  return request;
 }
 

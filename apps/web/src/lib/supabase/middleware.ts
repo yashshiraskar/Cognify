@@ -43,13 +43,26 @@ function copyCookies(source: NextResponse, target: NextResponse): void {
   }
 }
 
+function hasSupabaseAuthCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
+}
+
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
+  const protectedRoute = isProtectedPath(pathname);
+  const authRoute = isAuthRoute(pathname);
+
+  if (!protectedRoute && !authRoute) {
+    return NextResponse.next({ request });
+  }
+
   const url = publicEnv.supabaseUrl.trim();
   const publishableKey = publicEnv.supabasePublishableKey.trim();
 
-  if (!url || !publishableKey) {
-    if (isProtectedPath(pathname)) {
+  if (!url || !publishableKey || !hasSupabaseAuthCookie(request)) {
+    if (protectedRoute) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
       loginUrl.search = "";
@@ -82,7 +95,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && isProtectedPath(pathname)) {
+  if (!user && protectedRoute) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
@@ -92,7 +105,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     return redirectResponse;
   }
 
-  if (user && isAuthRoute(pathname)) {
+  if (user && authRoute) {
     const destination = sanitizeNextPath(request.nextUrl.searchParams.get("next"));
     const targetUrl = new URL(destination, request.url);
     const redirectResponse = NextResponse.redirect(targetUrl);

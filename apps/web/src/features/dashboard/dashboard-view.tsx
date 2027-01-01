@@ -61,11 +61,11 @@ export function DashboardView() {
   const [agentsLoading, setAgentsLoading] = useState(true);
   const [agentsError, setAgentsError] = useState<string | null>(null);
 
-  const loadHealth = useCallback(async () => {
+  const loadHealth = useCallback(async (bypassCache = false) => {
     setHealthLoading(true);
     setHealthError(null);
     try {
-      const data = await fetchApiHealth();
+      const data = await fetchApiHealth({ bypassCache });
       setHealth(data);
     } catch (err: unknown) {
       setHealth(null);
@@ -77,11 +77,11 @@ export function DashboardView() {
     }
   }, []);
 
-  const loadAgents = useCallback(async () => {
+  const loadAgents = useCallback(async (bypassCache = false) => {
     setAgentsLoading(true);
     setAgentsError(null);
     try {
-      const data = await fetchAgentCatalog();
+      const data = await fetchAgentCatalog({ bypassCache });
       setAgents(data);
     } catch (err: unknown) {
       setAgents(null);
@@ -116,8 +116,8 @@ export function DashboardView() {
         <button
           type="button"
           onClick={() => {
-            void loadHealth();
-            void loadAgents();
+            void loadHealth(true);
+            void loadAgents(true);
           }}
           disabled={healthLoading && agentsLoading}
           className="inline-flex h-10 w-fit items-center justify-center gap-2 rounded-full border border-[#121412]/12 bg-white px-5 text-[13px] font-medium text-[#121412] shadow-[0_4px_14px_rgba(18,20,18,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#121412]/25 hover:bg-[#faf9f6] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25 disabled:pointer-events-none disabled:opacity-50"

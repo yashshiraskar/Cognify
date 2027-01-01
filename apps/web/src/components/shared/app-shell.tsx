@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -52,21 +52,26 @@ function isRouteActive(pathname: string, href: string): boolean {
 
 function NavList({
   pathname,
+  pendingHref,
   onNavigate,
 }: {
   pathname: string;
-  onNavigate?: () => void;
+  pendingHref: string | null;
+  onNavigate: (event: MouseEvent<HTMLAnchorElement>, href: string) => void;
 }) {
+  const effectivePath = pendingHref ?? pathname;
   return (
     <nav aria-label="Workspace navigation" className="flex flex-col gap-1">
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = isRouteActive(pathname, href);
+        const active = isRouteActive(effectivePath, href);
+        const isPending = pendingHref === href && !isRouteActive(pathname, href);
         return (
           <Link
             key={href}
             href={href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
+            prefetch
+            onClick={(event) => onNavigate(event, href)}
+            aria-current={isRouteActive(pathname, href) ? "page" : undefined}
             className={cn(
               "group flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25",
               active
@@ -85,7 +90,13 @@ function NavList({
               <span>{label}</span>
             </span>
             {active ? (
-              <span className="h-1.5 w-1.5 rounded-full bg-[#b8f151]" aria-hidden="true" />
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full bg-[#b8f151]",
+                  isPending && "animate-pulse"
+                )}
+                aria-hidden="true"
+              />
             ) : null}
           </Link>
         );
@@ -98,12 +109,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
 
   useEffect(() => {
     setDrawerOpen(false);
+    setPendingHref(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -122,9 +135,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     let active = true;
     const supabase = createSupabaseBrowserClient();
     supabase.auth
-      .getUser()
+      .getSession()
       .then(({ data }) => {
-        if (active) setUserEmail(data.user?.email ?? null);
+        if (active) setUserEmail(data.session?.user?.email ?? null);
       })
       .catch(() => {
         if (active) setUserEmail(null);
@@ -133,6 +146,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       active = false;
     };
   }, []);
+
+  function handleNavigate(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    if (!isRouteActive(pathname, href)) {
+      setPendingHref(href);
+    }
+    setDrawerOpen(false);
+  }
 
   async function handleSignOut() {
     if (signingOut || !isSupabasePublicEnvConfigured()) return;
@@ -230,7 +259,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
-            <NavList pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
+            <NavList
+              pathname={pathname}
+              pendingHref={pendingHref}
+              onNavigate={handleNavigate}
+            />
             {accountFooter}
           </aside>
         </div>
@@ -240,7 +273,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="px-2 pb-7">
           <SidebarBrand />
         </div>
-        <NavList pathname={pathname} />
+        <NavList
+          pathname={pathname}
+          pendingHref={pendingHref}
+          onNavigate={handleNavigate}
+        />
         {accountFooter}
       </aside>
 
