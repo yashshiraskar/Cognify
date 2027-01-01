@@ -21,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ApiClientError,
+  apiGet,
   apiPost,
   fetchAgentCatalog,
   type AgentCatalogItem,
@@ -36,6 +37,11 @@ interface AnalysisSubmitResponse {
   status: string;
   created_at: string | null;
   idempotent_replay: boolean;
+}
+
+interface UserSettingsDefaults {
+  default_depth: AnalysisDepth;
+  default_agents: string[];
 }
 
 function generateIdempotencyKey(): string {
@@ -205,27 +211,64 @@ export function NewDecisionForm() {
   const [requiresAuth, setRequiresAuth] = useState(false);
   const isSubmittingRef = useRef(false);
   const pendingSubmissionRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const mountedRef = useRef(true);
+  const depthTouchedRef = useRef(false);
+  const agentsTouchedRef = useRef(false);
+  const savedSettingsRef = useRef<UserSettingsDefaults | null>(null);
 
   const [agents, setAgents] = useState<AgentCatalogItem[] | null>(null);
   const [agentsLoading, setAgentsLoading] = useState(true);
   const [agentsError, setAgentsError] = useState<string | null>(null);
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const loadAgents = useCallback(async () => {
     setAgentsLoading(true);
     setAgentsError(null);
-    try {
-      const data = await fetchAgentCatalog();
-      setAgents(data);
-    } catch (err: unknown) {
+
+    const [catalogResult, settingsResult] = await Promise.allSettled([
+      fetchAgentCatalog(),
+      savedSettingsRef.current
+        ? Promise.resolve(savedSettingsRef.current)
+        : apiGet<UserSettingsDefaults>("/v1/settings", { auth: true }),
+    ]);
+
+    if (!mountedRef.current) return;
+
+    if (settingsResult.status === "fulfilled") {
+      savedSettingsRef.current = settingsResult.value;
+      if (!depthTouchedRef.current) {
+        setDepth(settingsResult.value.default_depth);
+      }
+    }
+
+    if (catalogResult.status === "fulfilled") {
+      const catalog = catalogResult.value;
+      setAgents(catalog);
+      if (savedSettingsRef.current && !agentsTouchedRef.current) {
+        const savedSet = new Set(savedSettingsRef.current.default_agents);
+        const nextSelections: Record<string, boolean> = {};
+        for (const agent of catalog) {
+          nextSelections[agent.key] = savedSet.has(agent.key);
+        }
+        setOptionalSelections(nextSelections);
+      }
+    } else {
+      const err: unknown = catalogResult.reason;
       setAgents(null);
       setAgentsError(
         err instanceof Error
           ? err.message
           : "Unable to load the agent catalog from the backend."
       );
-    } finally {
-      setAgentsLoading(false);
     }
+
+    setAgentsLoading(false);
   }, []);
 
   useEffect(() => {
@@ -331,6 +374,7 @@ export function NewDecisionForm() {
 
   function handleToggleOptionalAgent(agent: AgentCatalogItem) {
     if (isAgentRequiredForDepth(agent, depth)) return;
+    agentsTouchedRef.current = true;
     setOptionalSelections((prev) => {
       const current = prev[agent.key] ?? true;
       return { ...prev, [agent.key]: !current };
@@ -443,7 +487,10 @@ export function NewDecisionForm() {
                         type="button"
                         role="radio"
                         aria-checked={selected}
-                        onClick={() => setDepth(option.value)}
+                        onClick={() => {
+                          depthTouchedRef.current = true;
+                          setDepth(option.value);
+                        }}
                         className={cn(
                           "rounded-xl border px-3 py-2 text-[12.5px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121412]/25",
                           selected
