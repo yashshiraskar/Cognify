@@ -34,7 +34,8 @@ grant select on public.usage_records to authenticated;
 
 grant usage on schema public to cognify_worker;
 
-grant select, update on public.analyses to cognify_worker;
+grant select on public.analyses to cognify_worker;
+grant update (status, degraded, attempt, heartbeat_at, started_at, completed_at, error_code, updated_at) on public.analyses to cognify_worker;
 grant select, insert on public.decision_reports to cognify_worker;
 grant select, insert on public.analysis_events to cognify_worker;
 

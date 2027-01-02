@@ -55,7 +55,7 @@ begin
   end if;
 
   if not exists (select 1 from pg_roles where rolname = 'cognify_worker') then
-    create role cognify_worker login nosuperuser nocreatedb nocreaterole bypassrls;
+    create role cognify_worker login nosuperuser nocreatedb nocreaterole nobypassrls;
   end if;
 end;
 $$;
@@ -64,7 +64,7 @@ $$;
 alter role anon nologin noinherit nosuperuser nocreatedb nocreaterole nobypassrls;
 alter role authenticated nologin noinherit nosuperuser nocreatedb nocreaterole nobypassrls;
 alter role cognify_app login nosuperuser nocreatedb nocreaterole nobypassrls;
-alter role cognify_worker login nosuperuser nocreatedb nocreaterole bypassrls;
+alter role cognify_worker login nosuperuser nocreatedb nocreaterole nobypassrls;
 
 -- Assign disposable passwords passed via psql variables
 alter role cognify_app with password :'cognify_app_password';

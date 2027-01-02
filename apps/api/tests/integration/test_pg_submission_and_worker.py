@@ -481,7 +481,7 @@ def test_concurrent_cancel_trigger_vs_worker_append_event_seq_race(pg_config: Pg
                             await b.wait()
                             await WorkerRepository(session).append_event(
                                 aid,
-                                "agent.status",
+                                "run.status",
                                 {"agent": "planner", "status": "succeeded"},
                             )
 
